@@ -1,0 +1,1703 @@
+{
+  "dataset": {
+    "rows": 2200,
+    "columns": 8,
+    "columnNames": [
+      "N",
+      "P",
+      "K",
+      "temperature",
+      "humidity",
+      "ph",
+      "rainfall",
+      "label"
+    ],
+    "features": [
+      "N",
+      "P",
+      "K",
+      "temperature",
+      "humidity",
+      "ph",
+      "rainfall"
+    ],
+    "target": "label",
+    "cropCount": 22,
+    "crops": [
+      "apple",
+      "banana",
+      "blackgram",
+      "chickpea",
+      "coconut",
+      "coffee",
+      "cotton",
+      "grapes",
+      "jute",
+      "kidneybeans",
+      "lentil",
+      "maize",
+      "mango",
+      "mothbeans",
+      "mungbean",
+      "muskmelon",
+      "orange",
+      "papaya",
+      "pigeonpeas",
+      "pomegranate",
+      "rice",
+      "watermelon"
+    ],
+    "perCropCounts": {
+      "apple": 100,
+      "banana": 100,
+      "blackgram": 100,
+      "chickpea": 100,
+      "coconut": 100,
+      "coffee": 100,
+      "cotton": 100,
+      "grapes": 100,
+      "jute": 100,
+      "kidneybeans": 100,
+      "lentil": 100,
+      "maize": 100,
+      "mango": 100,
+      "mothbeans": 100,
+      "mungbean": 100,
+      "muskmelon": 100,
+      "orange": 100,
+      "papaya": 100,
+      "pigeonpeas": 100,
+      "pomegranate": 100,
+      "rice": 100,
+      "watermelon": 100
+    },
+    "missing": {
+      "total": 0,
+      "byColumn": {
+        "N": 0,
+        "P": 0,
+        "K": 0,
+        "temperature": 0,
+        "humidity": 0,
+        "ph": 0,
+        "rainfall": 0,
+        "label": 0
+      }
+    },
+    "duplicates": 0,
+    "featureStats": {
+      "N": {
+        "min": 0.0,
+        "max": 140.0,
+        "mean": 50.5518,
+        "median": 37.0,
+        "std": 36.9173
+      },
+      "P": {
+        "min": 5.0,
+        "max": 145.0,
+        "mean": 53.3627,
+        "median": 51.0,
+        "std": 32.9859
+      },
+      "K": {
+        "min": 5.0,
+        "max": 205.0,
+        "mean": 48.1491,
+        "median": 32.0,
+        "std": 50.6479
+      },
+      "temperature": {
+        "min": 8.8257,
+        "max": 43.6755,
+        "mean": 25.6162,
+        "median": 25.5987,
+        "std": 5.0637
+      },
+      "humidity": {
+        "min": 14.258,
+        "max": 99.9819,
+        "mean": 71.4818,
+        "median": 80.4731,
+        "std": 22.2638
+      },
+      "ph": {
+        "min": 3.5048,
+        "max": 9.9351,
+        "mean": 6.4695,
+        "median": 6.425,
+        "std": 0.7739
+      },
+      "rainfall": {
+        "min": 20.2113,
+        "max": 298.5601,
+        "mean": 103.4637,
+        "median": 94.8676,
+        "std": 54.9584
+      }
+    },
+    "featureStatsStd": "sample standard deviation (ddof=1)",
+    "histograms": {
+      "N": {
+        "bins": 12,
+        "counts": [
+          312,
+          324,
+          378,
+          259,
+          88,
+          112,
+          120,
+          203,
+          159,
+          144,
+          76,
+          25
+        ],
+        "edges": [
+          0.0,
+          11.6667,
+          23.3333,
+          35.0,
+          46.6667,
+          58.3333,
+          70.0,
+          81.6667,
+          93.3333,
+          105.0,
+          116.6667,
+          128.3333,
+          140.0
+        ]
+      },
+      "P": {
+        "bins": 12,
+        "counts": [
+          237,
+          323,
+          248,
+          303,
+          420,
+          275,
+          160,
+          34,
+          0,
+          19,
+          73,
+          108
+        ],
+        "edges": [
+          5.0,
+          16.6667,
+          28.3333,
+          40.0,
+          51.6667,
+          63.3333,
+          75.0,
+          86.6667,
+          98.3333,
+          110.0,
+          121.6667,
+          133.3333,
+          145.0
+        ]
+      },
+      "K": {
+        "bins": 12,
+        "counts": [
+          632,
+          682,
+          542,
+          44,
+          100,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          200
+        ],
+        "edges": [
+          5.0,
+          21.6667,
+          38.3333,
+          55.0,
+          71.6667,
+          88.3333,
+          105.0,
+          121.6667,
+          138.3333,
+          155.0,
+          171.6667,
+          188.3333,
+          205.0
+        ]
+      },
+      "temperature": {
+        "bins": 12,
+        "counts": [
+          21,
+          18,
+          58,
+          234,
+          318,
+          584,
+          530,
+          256,
+          98,
+          38,
+          22,
+          23
+        ],
+        "edges": [
+          8.8257,
+          11.7298,
+          14.634,
+          17.5381,
+          20.4423,
+          23.3464,
+          26.2506,
+          29.1547,
+          32.0589,
+          34.963,
+          37.8672,
+          40.7713,
+          43.6755
+        ]
+      },
+      "humidity": {
+        "bins": 12,
+        "counts": [
+          151,
+          49,
+          18,
+          25,
+          100,
+          149,
+          218,
+          176,
+          132,
+          472,
+          457,
+          253
+        ],
+        "edges": [
+          14.258,
+          21.4017,
+          28.5453,
+          35.689,
+          42.8327,
+          49.9763,
+          57.12,
+          64.2636,
+          71.4073,
+          78.5509,
+          85.6946,
+          92.8382,
+          99.9819
+        ]
+      },
+      "ph": {
+        "bins": 12,
+        "counts": [
+          10,
+          12,
+          57,
+          157,
+          559,
+          647,
+          452,
+          208,
+          58,
+          23,
+          11,
+          6
+        ],
+        "edges": [
+          3.5048,
+          4.0406,
+          4.5765,
+          5.1123,
+          5.6482,
+          6.1841,
+          6.7199,
+          7.2558,
+          7.7916,
+          8.3275,
+          8.8634,
+          9.3992,
+          9.9351
+        ]
+      },
+      "rainfall": {
+        "bins": 12,
+        "counts": [
+          214,
+          392,
+          379,
+          524,
+          194,
+          116,
+          130,
+          133,
+          48,
+          34,
+          20,
+          16
+        ],
+        "edges": [
+          20.2113,
+          43.407,
+          66.6027,
+          89.7985,
+          112.9942,
+          136.19,
+          159.3857,
+          182.5814,
+          205.7772,
+          228.9729,
+          252.1686,
+          275.3644,
+          298.5601
+        ]
+      }
+    },
+    "correlation": {
+      "method": "pearson",
+      "features": [
+        "N",
+        "P",
+        "K",
+        "temperature",
+        "humidity",
+        "ph",
+        "rainfall"
+      ],
+      "matrix": [
+        [
+          1.0,
+          -0.231,
+          -0.141,
+          0.027,
+          0.191,
+          0.097,
+          0.059
+        ],
+        [
+          -0.231,
+          1.0,
+          0.736,
+          -0.128,
+          -0.119,
+          -0.138,
+          -0.064
+        ],
+        [
+          -0.141,
+          0.736,
+          1.0,
+          -0.16,
+          0.191,
+          -0.17,
+          -0.053
+        ],
+        [
+          0.027,
+          -0.128,
+          -0.16,
+          1.0,
+          0.205,
+          -0.018,
+          -0.03
+        ],
+        [
+          0.191,
+          -0.119,
+          0.191,
+          0.205,
+          1.0,
+          -0.008,
+          0.094
+        ],
+        [
+          0.097,
+          -0.138,
+          -0.17,
+          -0.018,
+          -0.008,
+          1.0,
+          -0.109
+        ],
+        [
+          0.059,
+          -0.064,
+          -0.053,
+          -0.03,
+          0.094,
+          -0.109,
+          1.0
+        ]
+      ]
+    }
+  },
+  "cropProfiles": {
+    "apple": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 24.0,
+          "p10": 2.0,
+          "p90": 35.0
+        },
+        "P": {
+          "median": 136.5,
+          "p10": 122.0,
+          "p90": 144.0
+        },
+        "K": {
+          "median": 200.0,
+          "p10": 196.0,
+          "p90": 205.0
+        },
+        "temperature": {
+          "median": 22.6283,
+          "p10": 21.256,
+          "p90": 23.7514
+        },
+        "humidity": {
+          "median": 92.4165,
+          "p10": 90.4453,
+          "p90": 94.5089
+        },
+        "ph": {
+          "median": 5.8858,
+          "p10": 5.5956,
+          "p90": 6.2858
+        },
+        "rainfall": {
+          "median": 112.9792,
+          "p10": 103.0298,
+          "p90": 122.1991
+        }
+      }
+    },
+    "banana": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 100.5,
+          "p10": 85.0,
+          "p90": 117.0
+        },
+        "P": {
+          "median": 81.0,
+          "p10": 72.0,
+          "p90": 92.1
+        },
+        "K": {
+          "median": 50.0,
+          "p10": 45.0,
+          "p90": 55.0
+        },
+        "temperature": {
+          "median": 27.4433,
+          "p10": 25.3587,
+          "p90": 29.2235
+        },
+        "humidity": {
+          "median": 80.2236,
+          "p10": 76.5253,
+          "p90": 84.1796
+        },
+        "ph": {
+          "median": 5.9945,
+          "p10": 5.6305,
+          "p90": 6.3275
+        },
+        "rainfall": {
+          "median": 105.0077,
+          "p10": 91.4585,
+          "p90": 117.6089
+        }
+      }
+    },
+    "blackgram": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 41.0,
+          "p10": 21.9,
+          "p90": 57.0
+        },
+        "P": {
+          "median": 67.0,
+          "p10": 58.0,
+          "p90": 78.0
+        },
+        "K": {
+          "median": 19.0,
+          "p10": 15.0,
+          "p90": 24.0
+        },
+        "temperature": {
+          "median": 29.6555,
+          "p10": 26.4228,
+          "p90": 33.8636
+        },
+        "humidity": {
+          "median": 65.0267,
+          "p10": 61.2898,
+          "p90": 68.7814
+        },
+        "ph": {
+          "median": 7.1652,
+          "p10": 6.5964,
+          "p90": 7.582
+        },
+        "rainfall": {
+          "median": 68.2935,
+          "p10": 62.2999,
+          "p90": 73.5951
+        }
+      }
+    },
+    "chickpea": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 39.0,
+          "p10": 24.0,
+          "p90": 57.1
+        },
+        "P": {
+          "median": 68.0,
+          "p10": 57.0,
+          "p90": 78.0
+        },
+        "K": {
+          "median": 79.0,
+          "p10": 76.0,
+          "p90": 85.0
+        },
+        "temperature": {
+          "median": 18.8783,
+          "p10": 17.2984,
+          "p90": 20.6303
+        },
+        "humidity": {
+          "median": 16.6586,
+          "p10": 14.7097,
+          "p90": 19.3455
+        },
+        "ph": {
+          "median": 7.3565,
+          "p10": 6.3053,
+          "p90": 8.4931
+        },
+        "rainfall": {
+          "median": 79.6923,
+          "p10": 69.1513,
+          "p90": 90.915
+        }
+      }
+    },
+    "coconut": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 24.0,
+          "p10": 3.0,
+          "p90": 37.0
+        },
+        "P": {
+          "median": 15.5,
+          "p10": 6.0,
+          "p90": 29.0
+        },
+        "K": {
+          "median": 31.0,
+          "p10": 26.0,
+          "p90": 35.0
+        },
+        "temperature": {
+          "median": 27.3853,
+          "p10": 25.5494,
+          "p90": 29.2095
+        },
+        "humidity": {
+          "median": 94.9606,
+          "p10": 91.399,
+          "p90": 98.6387
+        },
+        "ph": {
+          "median": 5.9907,
+          "p10": 5.5678,
+          "p90": 6.3754
+        },
+        "rainfall": {
+          "median": 171.9999,
+          "p10": 140.7317,
+          "p90": 218.0131
+        }
+      }
+    },
+    "coffee": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 103.0,
+          "p10": 83.9,
+          "p90": 117.0
+        },
+        "P": {
+          "median": 29.0,
+          "p10": 18.0,
+          "p90": 39.0
+        },
+        "K": {
+          "median": 30.0,
+          "p10": 26.0,
+          "p90": 35.0
+        },
+        "temperature": {
+          "median": 25.6566,
+          "p10": 23.4069,
+          "p90": 27.5376
+        },
+        "humidity": {
+          "median": 57.6481,
+          "p10": 52.1086,
+          "p90": 67.4368
+        },
+        "ph": {
+          "median": 6.7986,
+          "p10": 6.135,
+          "p90": 7.2897
+        },
+        "rainfall": {
+          "median": 157.771,
+          "p10": 122.8238,
+          "p90": 192.7283
+        }
+      }
+    },
+    "cotton": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 117.0,
+          "p10": 102.0,
+          "p90": 133.0
+        },
+        "P": {
+          "median": 46.0,
+          "p10": 37.0,
+          "p90": 57.1
+        },
+        "K": {
+          "median": 19.0,
+          "p10": 15.0,
+          "p90": 24.0
+        },
+        "temperature": {
+          "median": 23.965,
+          "p10": 22.449,
+          "p90": 25.5314
+        },
+        "humidity": {
+          "median": 80.0109,
+          "p10": 75.8722,
+          "p90": 84.1489
+        },
+        "ph": {
+          "median": 6.841,
+          "p10": 6.1266,
+          "p90": 7.8126
+        },
+        "rainfall": {
+          "median": 80.2371,
+          "p10": 64.9838,
+          "p90": 93.6613
+        }
+      }
+    },
+    "grapes": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 24.0,
+          "p10": 6.0,
+          "p90": 39.0
+        },
+        "P": {
+          "median": 133.0,
+          "p10": 121.9,
+          "p90": 142.0
+        },
+        "K": {
+          "median": 201.0,
+          "p10": 195.0,
+          "p90": 204.0
+        },
+        "temperature": {
+          "median": 23.0185,
+          "p10": 11.1731,
+          "p90": 39.0432
+        },
+        "humidity": {
+          "median": 81.7246,
+          "p10": 80.2771,
+          "p90": 83.483
+        },
+        "ph": {
+          "median": 6.0018,
+          "p10": 5.6196,
+          "p90": 6.4181
+        },
+        "rainfall": {
+          "median": 69.5362,
+          "p10": 65.8968,
+          "p90": 74.0354
+        }
+      }
+    },
+    "jute": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 78.0,
+          "p10": 63.0,
+          "p90": 91.0
+        },
+        "P": {
+          "median": 46.0,
+          "p10": 38.0,
+          "p90": 57.0
+        },
+        "K": {
+          "median": 40.0,
+          "p10": 35.0,
+          "p90": 44.0
+        },
+        "temperature": {
+          "median": 24.9711,
+          "p10": 23.2783,
+          "p90": 26.5683
+        },
+        "humidity": {
+          "median": 79.4692,
+          "p10": 72.225,
+          "p90": 87.8926
+        },
+        "ph": {
+          "median": 6.7115,
+          "p10": 6.1281,
+          "p90": 7.3198
+        },
+        "rainfall": {
+          "median": 175.5908,
+          "p10": 153.7342,
+          "p90": 194.0658
+        }
+      }
+    },
+    "kidneybeans": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 22.0,
+          "p10": 5.9,
+          "p90": 35.1
+        },
+        "P": {
+          "median": 67.0,
+          "p10": 57.9,
+          "p90": 79.0
+        },
+        "K": {
+          "median": 20.0,
+          "p10": 15.9,
+          "p90": 24.0
+        },
+        "temperature": {
+          "median": 19.924,
+          "p10": 16.5094,
+          "p90": 23.791
+        },
+        "humidity": {
+          "median": 21.3487,
+          "p10": 18.7195,
+          "p90": 24.682
+        },
+        "ph": {
+          "median": 5.7453,
+          "p10": 5.5648,
+          "p90": 5.9501
+        },
+        "rainfall": {
+          "median": 107.3994,
+          "p10": 67.643,
+          "p90": 139.8141
+        }
+      }
+    },
+    "lentil": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 16.5,
+          "p10": 3.0,
+          "p90": 36.1
+        },
+        "P": {
+          "median": 68.0,
+          "p10": 58.9,
+          "p90": 78.1
+        },
+        "K": {
+          "median": 19.0,
+          "p10": 15.0,
+          "p90": 23.1
+        },
+        "temperature": {
+          "median": 24.9468,
+          "p10": 19.5887,
+          "p90": 28.682
+        },
+        "humidity": {
+          "median": 64.0946,
+          "p10": 60.8453,
+          "p90": 68.9954
+        },
+        "ph": {
+          "median": 6.9542,
+          "p10": 6.1668,
+          "p90": 7.6718
+        },
+        "rainfall": {
+          "median": 46.5533,
+          "p10": 37.0708,
+          "p90": 53.0522
+        }
+      }
+    },
+    "maize": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 76.0,
+          "p10": 61.9,
+          "p90": 95.1
+        },
+        "P": {
+          "median": 48.5,
+          "p10": 37.0,
+          "p90": 59.0
+        },
+        "K": {
+          "median": 20.0,
+          "p10": 16.0,
+          "p90": 24.0
+        },
+        "temperature": {
+          "median": 22.8445,
+          "p10": 18.6411,
+          "p90": 25.7037
+        },
+        "humidity": {
+          "median": 65.3038,
+          "p10": 57.7958,
+          "p90": 72.8062
+        },
+        "ph": {
+          "median": 6.2592,
+          "p10": 5.7161,
+          "p90": 6.8019
+        },
+        "rainfall": {
+          "median": 83.4716,
+          "p10": 64.741,
+          "p90": 107.2393
+        }
+      }
+    },
+    "mango": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 21.0,
+          "p10": 2.9,
+          "p90": 37.0
+        },
+        "P": {
+          "median": 27.5,
+          "p10": 17.0,
+          "p90": 37.0
+        },
+        "K": {
+          "median": 30.0,
+          "p10": 26.0,
+          "p90": 34.0
+        },
+        "temperature": {
+          "median": 31.3002,
+          "p10": 27.694,
+          "p90": 35.3786
+        },
+        "humidity": {
+          "median": 50.2816,
+          "p10": 46.1649,
+          "p90": 53.7537
+        },
+        "ph": {
+          "median": 5.7434,
+          "p10": 4.7569,
+          "p90": 6.7798
+        },
+        "rainfall": {
+          "median": 94.906,
+          "p10": 90.2954,
+          "p90": 98.8698
+        }
+      }
+    },
+    "mothbeans": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 22.0,
+          "p10": 4.9,
+          "p90": 36.0
+        },
+        "P": {
+          "median": 48.5,
+          "p10": 37.0,
+          "p90": 58.0
+        },
+        "K": {
+          "median": 20.0,
+          "p10": 16.0,
+          "p90": 24.0
+        },
+        "temperature": {
+          "median": 28.3709,
+          "p10": 25.3103,
+          "p90": 31.03
+        },
+        "humidity": {
+          "median": 53.6682,
+          "p10": 43.6465,
+          "p90": 61.5911
+        },
+        "ph": {
+          "median": 7.2191,
+          "p10": 4.1567,
+          "p90": 9.0761
+        },
+        "rainfall": {
+          "median": 51.1827,
+          "p10": 33.8059,
+          "p90": 70.5041
+        }
+      }
+    },
+    "mungbean": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 22.0,
+          "p10": 4.0,
+          "p90": 35.1
+        },
+        "P": {
+          "median": 47.0,
+          "p10": 37.0,
+          "p90": 59.0
+        },
+        "K": {
+          "median": 20.0,
+          "p10": 15.0,
+          "p90": 24.0
+        },
+        "temperature": {
+          "median": 28.4417,
+          "p10": 27.4121,
+          "p90": 29.7327
+        },
+        "humidity": {
+          "median": 85.9538,
+          "p10": 81.1297,
+          "p90": 89.1161
+        },
+        "ph": {
+          "median": 6.7039,
+          "p10": 6.3609,
+          "p90": 7.1287
+        },
+        "rainfall": {
+          "median": 49.0282,
+          "p10": 38.0849,
+          "p90": 58.0144
+        }
+      }
+    },
+    "muskmelon": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 100.0,
+          "p10": 83.0,
+          "p90": 117.0
+        },
+        "P": {
+          "median": 18.0,
+          "p10": 7.0,
+          "p90": 26.0
+        },
+        "K": {
+          "median": 50.0,
+          "p10": 46.0,
+          "p90": 54.1
+        },
+        "temperature": {
+          "median": 28.8518,
+          "p10": 27.4195,
+          "p90": 29.7896
+        },
+        "humidity": {
+          "median": 92.1111,
+          "p10": 90.5257,
+          "p90": 94.5519
+        },
+        "ph": {
+          "median": 6.353,
+          "p10": 6.0845,
+          "p90": 6.7043
+        },
+        "rainfall": {
+          "median": 24.7215,
+          "p10": 21.0162,
+          "p90": 28.7109
+        }
+      }
+    },
+    "orange": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 19.0,
+          "p10": 4.9,
+          "p90": 37.0
+        },
+        "P": {
+          "median": 16.0,
+          "p10": 7.0,
+          "p90": 28.1
+        },
+        "K": {
+          "median": 10.0,
+          "p10": 6.0,
+          "p90": 14.0
+        },
+        "temperature": {
+          "median": 22.9011,
+          "p10": 11.896,
+          "p90": 32.327
+        },
+        "humidity": {
+          "median": 91.9632,
+          "p10": 90.3068,
+          "p90": 94.3613
+        },
+        "ph": {
+          "median": 7.0226,
+          "p10": 6.2485,
+          "p90": 7.7978
+        },
+        "rainfall": {
+          "median": 110.6841,
+          "p10": 102.1232,
+          "p90": 117.6586
+        }
+      }
+    },
+    "papaya": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 49.0,
+          "p10": 34.0,
+          "p90": 68.0
+        },
+        "P": {
+          "median": 60.0,
+          "p10": 48.0,
+          "p90": 68.0
+        },
+        "K": {
+          "median": 50.0,
+          "p10": 46.0,
+          "p90": 54.0
+        },
+        "temperature": {
+          "median": 33.2629,
+          "p10": 24.8554,
+          "p90": 42.4095
+        },
+        "humidity": {
+          "median": 92.6811,
+          "p10": 90.5515,
+          "p90": 94.4457
+        },
+        "ph": {
+          "median": 6.7408,
+          "p10": 6.5511,
+          "p90": 6.9652
+        },
+        "rainfall": {
+          "median": 139.0007,
+          "p10": 62.2056,
+          "p90": 234.5316
+        }
+      }
+    },
+    "pigeonpeas": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 20.0,
+          "p10": 5.0,
+          "p90": 37.0
+        },
+        "P": {
+          "median": 69.5,
+          "p10": 57.0,
+          "p90": 77.0
+        },
+        "K": {
+          "median": 20.0,
+          "p10": 16.9,
+          "p90": 24.0
+        },
+        "temperature": {
+          "median": 28.9317,
+          "p10": 19.4858,
+          "p90": 35.13
+        },
+        "humidity": {
+          "median": 47.1952,
+          "p10": 34.6791,
+          "p90": 63.4664
+        },
+        "ph": {
+          "median": 5.6905,
+          "p10": 4.7198,
+          "p90": 7.0531
+        },
+        "rainfall": {
+          "median": 154.3105,
+          "p10": 100.5389,
+          "p90": 191.0682
+        }
+      }
+    },
+    "pomegranate": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 18.0,
+          "p10": 4.0,
+          "p90": 38.1
+        },
+        "P": {
+          "median": 20.0,
+          "p10": 7.9,
+          "p90": 27.1
+        },
+        "K": {
+          "median": 40.0,
+          "p10": 36.0,
+          "p90": 44.0
+        },
+        "temperature": {
+          "median": 22.3544,
+          "p10": 18.9056,
+          "p90": 24.6383
+        },
+        "humidity": {
+          "median": 89.912,
+          "p10": 86.0815,
+          "p90": 94.2644
+        },
+        "ph": {
+          "median": 6.4307,
+          "p10": 5.7651,
+          "p90": 7.0604
+        },
+        "rainfall": {
+          "median": 107.5882,
+          "p10": 103.5729,
+          "p90": 111.2802
+        }
+      }
+    },
+    "rice": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 80.0,
+          "p10": 62.9,
+          "p90": 95.0
+        },
+        "P": {
+          "median": 47.0,
+          "p10": 36.0,
+          "p90": 58.0
+        },
+        "K": {
+          "median": 40.0,
+          "p10": 36.0,
+          "p90": 44.0
+        },
+        "temperature": {
+          "median": 23.7348,
+          "p10": 20.8742,
+          "p90": 26.467
+        },
+        "humidity": {
+          "median": 82.1894,
+          "p10": 80.3465,
+          "p90": 84.0531
+        },
+        "ph": {
+          "median": 6.3638,
+          "p10": 5.3809,
+          "p90": 7.4761
+        },
+        "rainfall": {
+          "median": 233.1199,
+          "p10": 191.5996,
+          "p90": 283.9841
+        }
+      }
+    },
+    "watermelon": {
+      "count": 100,
+      "features": {
+        "N": {
+          "median": 99.0,
+          "p10": 83.0,
+          "p90": 118.0
+        },
+        "P": {
+          "median": 17.5,
+          "p10": 7.0,
+          "p90": 27.0
+        },
+        "K": {
+          "median": 50.5,
+          "p10": 45.0,
+          "p90": 55.0
+        },
+        "temperature": {
+          "median": 25.604,
+          "p10": 24.409,
+          "p90": 26.7504
+        },
+        "humidity": {
+          "median": 85.0306,
+          "p10": 80.9861,
+          "p90": 89.1389
+        },
+        "ph": {
+          "median": 6.4699,
+          "p10": 6.1137,
+          "p90": 6.8836
+        },
+        "rainfall": {
+          "median": 50.6719,
+          "p10": 42.8323,
+          "p90": 57.9911
+        }
+      }
+    }
+  },
+  "models": [
+    {
+      "model": "Random Forest",
+      "cvAccuracyMean": 0.9949,
+      "cvAccuracyStd": 0.0052,
+      "testAccuracy": 0.9932,
+      "testPrecisionMacro": 0.9935,
+      "testRecallMacro": 0.9932,
+      "testF1Macro": 0.9932
+    },
+    {
+      "model": "Gradient Boosting (HistGB)",
+      "cvAccuracyMean": 0.9898,
+      "cvAccuracyStd": 0.0075,
+      "testAccuracy": 0.9886,
+      "testPrecisionMacro": 0.9899,
+      "testRecallMacro": 0.9886,
+      "testF1Macro": 0.9887
+    },
+    {
+      "model": "Decision Tree",
+      "cvAccuracyMean": 0.9852,
+      "cvAccuracyStd": 0.0075,
+      "testAccuracy": 0.9795,
+      "testPrecisionMacro": 0.9806,
+      "testRecallMacro": 0.9795,
+      "testF1Macro": 0.9794
+    },
+    {
+      "model": "SVM (RBF)",
+      "cvAccuracyMean": 0.9761,
+      "cvAccuracyStd": 0.0075,
+      "testAccuracy": 0.9841,
+      "testPrecisionMacro": 0.9856,
+      "testRecallMacro": 0.9841,
+      "testF1Macro": 0.984
+    },
+    {
+      "model": "Logistic Regression",
+      "cvAccuracyMean": 0.9676,
+      "cvAccuracyStd": 0.0113,
+      "testAccuracy": 0.9727,
+      "testPrecisionMacro": 0.974,
+      "testRecallMacro": 0.9727,
+      "testF1Macro": 0.9725
+    },
+    {
+      "model": "KNN (k=5)",
+      "cvAccuracyMean": 0.9659,
+      "cvAccuracyStd": 0.0082,
+      "testAccuracy": 0.9795,
+      "testPrecisionMacro": 0.9804,
+      "testRecallMacro": 0.9795,
+      "testF1Macro": 0.9793
+    },
+    {
+      "model": "Baseline (most frequent)",
+      "cvAccuracyMean": 0.0455,
+      "cvAccuracyStd": 0.0,
+      "testAccuracy": 0.0455,
+      "testPrecisionMacro": 0.0021,
+      "testRecallMacro": 0.0455,
+      "testF1Macro": 0.004
+    }
+  ],
+  "perClass": [
+    {
+      "crop": "apple",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "banana",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "blackgram",
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1": 0.9744,
+      "support": 20
+    },
+    {
+      "crop": "chickpea",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "coconut",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "coffee",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "cotton",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "grapes",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "jute",
+      "precision": 0.9524,
+      "recall": 1.0,
+      "f1": 0.9756,
+      "support": 20
+    },
+    {
+      "crop": "kidneybeans",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "lentil",
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1": 0.9744,
+      "support": 20
+    },
+    {
+      "crop": "maize",
+      "precision": 0.9524,
+      "recall": 1.0,
+      "f1": 0.9756,
+      "support": 20
+    },
+    {
+      "crop": "mango",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "mothbeans",
+      "precision": 0.9524,
+      "recall": 1.0,
+      "f1": 0.9756,
+      "support": 20
+    },
+    {
+      "crop": "mungbean",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "muskmelon",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "orange",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "papaya",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "pigeonpeas",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "pomegranate",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    },
+    {
+      "crop": "rice",
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1": 0.9744,
+      "support": 20
+    },
+    {
+      "crop": "watermelon",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 20
+    }
+  ],
+  "errorAnalysis": {
+    "testRows": 440,
+    "correct": 437,
+    "incorrect": 3,
+    "accuracy": 0.9932,
+    "misclassified": [
+      {
+        "datasetIndex": 789,
+        "trueLabel": "blackgram",
+        "predictedLabel": "maize",
+        "predictedProbability": 0.5567,
+        "trueLabelProbability": 0.2967,
+        "topPredictions": [
+          {
+            "crop": "maize",
+            "probability": 0.5567
+          },
+          {
+            "crop": "blackgram",
+            "probability": 0.2967
+          },
+          {
+            "crop": "coffee",
+            "probability": 0.0333
+          }
+        ],
+        "features": {
+          "N": 60.0,
+          "P": 59.0,
+          "K": 22.0,
+          "temperature": 31.868473,
+          "humidity": 66.742175,
+          "ph": 7.191523,
+          "rainfall": 74.222386
+        }
+      },
+      {
+        "datasetIndex": 838,
+        "trueLabel": "lentil",
+        "predictedLabel": "mothbeans",
+        "predictedProbability": 0.47,
+        "trueLabelProbability": 0.4567,
+        "topPredictions": [
+          {
+            "crop": "mothbeans",
+            "probability": 0.47
+          },
+          {
+            "crop": "lentil",
+            "probability": 0.4567
+          },
+          {
+            "crop": "blackgram",
+            "probability": 0.0367
+          }
+        ],
+        "features": {
+          "N": 31.0,
+          "P": 58.0,
+          "K": 15.0,
+          "temperature": 28.318869,
+          "humidity": 60.194614,
+          "ph": 6.167855,
+          "rainfall": 45.365213
+        }
+      },
+      {
+        "datasetIndex": 83,
+        "trueLabel": "rice",
+        "predictedLabel": "jute",
+        "predictedProbability": 0.66,
+        "trueLabelProbability": 0.3367,
+        "topPredictions": [
+          {
+            "crop": "jute",
+            "probability": 0.66
+          },
+          {
+            "crop": "rice",
+            "probability": 0.3367
+          },
+          {
+            "crop": "coconut",
+            "probability": 0.0033
+          }
+        ],
+        "features": {
+          "N": 67.0,
+          "P": 43.0,
+          "K": 39.0,
+          "temperature": 26.04372,
+          "humidity": 84.969072,
+          "ph": 5.999969,
+          "rainfall": 186.753677
+        }
+      }
+    ]
+  },
+  "featureImportance": [
+    {
+      "feature": "rainfall",
+      "importance": 0.221528
+    },
+    {
+      "feature": "humidity",
+      "importance": 0.211936
+    },
+    {
+      "feature": "K",
+      "importance": 0.17917
+    },
+    {
+      "feature": "P",
+      "importance": 0.15367
+    },
+    {
+      "feature": "N",
+      "importance": 0.103911
+    },
+    {
+      "feature": "temperature",
+      "importance": 0.075844
+    },
+    {
+      "feature": "ph",
+      "importance": 0.053941
+    }
+  ],
+  "reproducibility": {
+    "split": {
+      "trainRows": 1760,
+      "testRows": 440,
+      "testSize": 0.2,
+      "stratified": true,
+      "randomState": 42
+    },
+    "model": {
+      "name": "Random Forest",
+      "estimator": "RandomForestClassifier",
+      "nEstimators": 300,
+      "randomState": 42,
+      "criterion": "gini",
+      "maxFeatures": "sqrt",
+      "selection": "highest 5-fold cross-validation accuracy on the training set",
+      "crossValidationFolds": 5
+    },
+    "sklearnVersionUsedForRecomputation": "1.10.0",
+    "trainingSklearnVersion": null,
+    "pythonVersionUsedForRecomputation": "3.12.3",
+    "sources": [
+      "crop-recommendation-ml/data/raw/Crop_recommendation.csv",
+      "crop-recommendation-ml/models/crop_model.joblib",
+      "crop-recommendation-ml/reports/model_comparison.csv",
+      "crop-recommendation-ml/reports/classification_report.txt"
+    ]
+  }
+}
