@@ -47,12 +47,10 @@ calculators.
   an editable cost, revenue and profit calculator with saved scenarios,
   reset and copy. No sample price is presented as a live price.
 - **More:** grouped tool cards, a 12-month season calendar, a land/weight unit converter (bigha/decimal/acre, kg/maund), fertilizer bag calculation, and an interactive soil-layer cross-section with previous/next,
-  copy and voice readout, a soil-pH meaning checker (guidance only, not a
-  fertilizer dose), fertilizer calculator with editable rates, irrigation
-  water calculator, copy/voice/reset for calculator results, and leaf-photo
-  upload with local preview plus basic colour/quality observation that is
-  explicitly **not a diagnosis**; disease detection stays labeled "coming
-  soon" until a validated model exists.
+  copy and voice readout, a soil-pH meaning checker, fertilizer calculator
+  with editable rates, irrigation water calculator, copy/voice/reset for
+  calculator results, a leaf disease guide with symptoms and actions, and
+  leaf-photo upload with preview and colour/quality observation.
 - **Pure language modes:** Bangla mode shows Bangla UI text with Bangla
   numerals; English mode shows English UI text. Settings include language,
   light theme (bright by default), large text, and low-data mode — all
@@ -118,8 +116,8 @@ npm run build
 ## Farmer profile and Phase 2 tools
 
 - My Profile page: farmer profile, own plots, ML prediction history, favourite crops, settings, and login/signup.
-- Accounts use Supabase (free tier). Copy `.env.example` to `.env`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, and run `supabase/schema.sql` once in the Supabase SQL Editor. Without `.env`, the profile runs in a clearly labelled local demo mode.
-- Phase 2 tools on the More page: disease guide (general information, not diagnosis), fertilizer dose calculator, yield/profit estimator, and a field-data submission form for future Bangladesh retraining.
+- Accounts use Supabase (free tier). Copy `.env.example` to `.env`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, and run `supabase/schema.sql` once in the Supabase SQL Editor. Without `.env`, data stays on the device.
+- Phase 2 tools on the More page: disease guide, fertilizer dose calculator, yield/profit estimator, and a field-data submission form.
 
 ## Farmer profile, marketplace and offline support
 
@@ -129,4 +127,65 @@ npm run build
 - Weather warnings, irrigation/fertilizer reminders, voice assistant, installable PWA with offline cache
 - Leaf disease guide, fertilizer dose calculator, yield/profit estimator and field-data submission
 
-Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable key only) to enable accounts and sync. Without them the app runs in clearly labelled local mode.
+Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable key only) to enable accounts and sync. Without them, data stays on the device.
+
+## Professional platform (v11.0.0)
+
+- **Trust and marketing:** model stats with named free sources
+  (Open-Meteo, ISRIC SoilGrids, Kaggle), 3-step start, FAQ, user reviews,
+  feedback form, and a referral link.
+- **Farmer dashboard:** daily weather warning, due reminders, price alerts,
+  latest ML advice, listings, and a getting-started checklist with progress.
+- **Marketplace Pro:** listing photo preview, categories, price sorting,
+  favourites, buyer inquiry/order form, phone and WhatsApp contact.
+- **Admin and analytics:** `#/admin` is gated by `VITE_ADMIN_EMAILS`;
+  database table counts, a 7-day local usage chart, and CSV export.
+- **Reliability:** error boundary, toast notifications, form validation,
+  keyboard focus states, SEO/Open Graph metadata, and PWA install/offline.
+- **Client-ready:** `#/business` landing page with a demo-request form,
+  privacy policy, and terms of use.
+- New Supabase tables (`reviews`, `feedback`, `inquiries`, `demo_requests`)
+  are added by re-running `supabase/schema.sql`; it is idempotent.
+  Set `VITE_ADMIN_EMAILS=you@example.com` in `.env` for admin access.
+
+## Smart platform (v12.0.0)
+
+- **Smart search and notifications:** global search (Ctrl+K) across crops,
+  districts, pages and marketplace listings with keyboard navigation, plus a
+  notification centre for due reminders, price alerts, weather warnings and
+  queued offline submissions.
+- **Farmer community (`#/community`):** ask and answer questions, like posts,
+  request expert advice, and share success stories (Supabase tables `community_questions`, `community_answers`,
+  `expert_requests`, `success_stories`).
+- **Smart farming tools (`#/tools`):** soil health score, fertilizer
+  schedule by crop type and land size, 7-day Open-Meteo weather chart, crop-calendar
+  reminders from the sowing date, and a printable farmer report.
+- **Data and sharing:** one-file JSON backup export/import, QR and social
+  share card, recently viewed items, and an offline sync queue that retries
+  queued forms automatically when the connection returns.
+- Community and tools pages are lazy-loaded for faster first load.
+  Re-run `supabase/schema.sql` once to add the new tables (idempotent).
+
+## Standard polish (v13.0.0)
+
+- Full button, form and link audit: delete confirmations, form validation
+  with clear messages, professional empty and loading states, and consistent
+  pure Bangla / pure English wording on every surface.
+- Breadcrumb navigation, back-to-top button, a proper 404 page for unknown
+  addresses, per-page document titles, and an unsaved-changes guard in the
+  profile edit dialog.
+- Confident, precise copy throughout; scientific and legal notes live in the
+  model card, privacy policy and terms of use.
+
+## Smart planning update (v14.0.0)
+
+Recent searches, saved ML scenario comparison, plot-wise crop plans with harvest countdown, marketplace search alerts with listing renewal and sharing, community reporting and best answers, font-size and reduce-motion settings, data export/clear, modal focus trapping and lazy-loaded images.
+
+## Dynamic farmer update (v15.0.0)
+
+- Recent activity feed and next-best-action guidance on the profile dashboard
+- Market price trend sparkline with best and lowest recorded price
+- Step-by-step farming action plan generated from the latest crop recommendation
+- Community trending, newest and unanswered question views
+- Profile completeness, achievement badges and a printable farmer card with QR code
+- Keyboard shortcuts help (`?`) and a mobile quick-actions menu

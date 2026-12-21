@@ -10,11 +10,22 @@ import TrainingPage from './TrainingPage';
 import ProfilePage from './ProfilePage';
 import Phase2 from './Phase2';
 import { MarketplaceSection, FarmerTools } from './Phase34';
-import { pushRow } from './lib/supabase';
+import { pushRow, currentUserEmail, supabase } from './lib/supabase';
+import AuthModal from './AuthModal';
+import { TrustSection, AdminPage, BusinessPage, ToastHost } from './Pro';
+import { track } from './lib/pro';
+import { GlobalSearch, NotificationBell, DataSection } from './V12';
+import { ModalGuard, ScenarioCompare, SettingsExtras } from './V14';
+import { ActivityAndNext, PriceTrendCard, MlActionPlan, ProfileBadgesCard, ShortcutsAndQuick } from './V15';
+import { flushQueue, pushRecent } from './lib/queue';
+const CommunityPage = React.lazy(() => import('./Community'));
+const ToolsPage = React.lazy(() => import('./Tools'));
 import { speakText } from './voice';
 
 type Lang = 'bn' | 'en';
-type Page = 'home' | 'ml' | 'training' | 'planner' | 'market' | 'more' | 'profile';
+type Page = 'home' | 'ml' | 'training' | 'planner' | 'market' | 'more' | 'profile' | 'business' | 'admin' | 'community' | 'tools' | 'notfound';
+const ALL_PAGES: Page[] = ['home', 'ml', 'training', 'planner', 'market', 'more', 'profile', 'business', 'admin', 'community', 'tools'];
+const pageFromHash = (): Page => { const raw = location.hash.replace(/^#\/?/, ''); if (!raw || raw === 'main-content') return 'home'; const h = raw as Page; return ALL_PAGES.includes(h) ? h : 'notfound'; };
 type SeasonCode = 'rabi' | 'kharif1' | 'kharif2';
 
 const T = {
@@ -60,28 +71,28 @@ const T = {
     govSources: 'সরকারি তথ্যসূত্র', dam: 'কৃষি বিপণন অধিদপ্তর: দৈনিক বাজারদর', tcb: 'টিসিবি: দৈনিক খুচরা বাজারদর', badc: 'বিএডিসি: বীজ বিক্রির বিজ্ঞপ্তি',
     seedNote: 'বীজের দাম মৌসুম, জাত ও শ্রেণি অনুযায়ী বদলায়। সর্বশেষ সরকারি বিজ্ঞপ্তি দেখে নিন।',
     products: 'পণ্যের তালিকা', searchProduct: 'পণ্য খুঁজুন', catAll: 'সব', catVeg: 'সবজি', catFruit: 'ফল', catGrain: 'শস্য ও ডাল', catSpice: 'মসলা ও অন্যান্য',
-    myPrices: 'আমার সংগ্রহ করা দাম', myPricesText: 'বাজার থেকে জেনে দাম লিখে রাখুন। এগুলো আপনার নিজের তথ্য, সরকারি দাম নয়।',
+    myPrices: 'আমার সংগ্রহ করা দাম', myPricesText: 'বাজার থেকে জেনে তারিখসহ দাম লিখে রাখুন, ধারা দেখুন।',
     product: 'পণ্য', priceKg: 'দাম (টাকা/কেজি)', marketName: 'বাজারের নাম', addPrice: 'দাম যোগ করুন', noPrices: 'এখনো কোনো দাম যোগ করা হয়নি।',
-    date: 'তারিখ', remove: 'মুছুন', trend7: 'শেষ সাত দিনের ধারা (আপনার তথ্য)', userData: 'আপনার নিজের তথ্য',
+    date: 'তারিখ', remove: 'মুছুন', trend7: 'শেষ সাত দিনের ধারা', userData: 'আপনার সংগ্রহ',
     costTitle: 'খরচ ও লাভের হিসাব', land: 'জমি (শতাংশ)', seedCost: 'বীজের খরচ (টাকা)', fertCost: 'সারের খরচ (টাকা)', labourCost: 'শ্রমের খরচ (টাকা)', otherCost: 'অন্য খরচ (টাকা)',
     yieldKg: 'প্রত্যাশিত ফলন (কেজি)', sellPrice: 'বিক্রির দাম (টাকা/কেজি)', totalCost: 'মোট খরচ', perDecimal: 'প্রতি শতাংশে খরচ',
-    revenue: 'প্রত্যাশিত আয়', profit: 'প্রত্যাশিত লাভ/ক্ষতি', profitNote: 'এটি আপনার বসানো সংখ্যার হিসাব, লাভের নিশ্চয়তা নয়।',
+    revenue: 'প্রত্যাশিত আয়', profit: 'প্রত্যাশিত লাভ/ক্ষতি', profitNote: 'আপনার বসানো সংখ্যা থেকে হিসাব করা।',
     moreTitle: 'জেলা, মাটি ও অন্যান্য সেবা', soilTitle: 'মাটির স্তর', soilText: 'স্তরে চাপ দিলে তার কাজ জানা যাবে।',
     explorerTitle: 'জেলা অনুসন্ধান', explorerText: 'সব জেলা থেকে বেছে নিন: আবহাওয়া, মৌসুম ও মৌসুমের ফসল একসাথে।',
     searchDistrict: 'জেলা খুঁজুন', allDivisions: 'সব বিভাগ', division: 'বিভাগ', forecast: 'আগামী দিনের পূর্বাভাস',
-    mapNote: 'মানচিত্রটি অবস্থান বোঝার জন্য সরল রূপ; জেলার সীমানা নয়।',
+    mapNote: 'মানচিত্রে জেলার অবস্থান দেখানো হয়েছে।',
     suitableNow: 'এই মৌসুমে উপযুক্ত নির্দেশনা', goMl: 'মাটির মান দিয়ে ফসল বাছুন', goPlanner: 'ফসল পরিকল্পনা দেখুন',
-    toolsTitle: 'হিসাবের সরঞ্জাম', fertCalc: 'সারের হিসাব', fertCalcText: 'প্রতি শতাংশে হার বদলে নিজের জমির হিসাব করুন। হার উদাহরণ মাত্র; মাটি পরীক্ষা অনুযায়ী ঠিক করুন।',
+    toolsTitle: 'হিসাবের সরঞ্জাম', fertCalc: 'সারের হিসাব', fertCalcText: 'প্রতি শতাংশে হার বদলে নিজের জমির হিসাব করুন।',
     ureaRate: 'ইউরিয়া (কেজি/শতাংশ)', tspRate: 'টিএসপি (কেজি/শতাংশ)', mopRate: 'এমওপি (কেজি/শতাংশ)', totalKg: 'মোট লাগবে', kg: 'কেজি',
     irrCalc: 'সেচের পানির হিসাব', irrText: 'জমিতে কত পানি লাগবে তার ধারণা।', waterDepth: 'পানির গভীরতা (মিমি)', waterLiters: 'পানি লাগবে প্রায়', liters: 'লিটার',
-    disease: 'পাতার রোগ শনাক্তকরণ', comingSoon: 'শীঘ্রই আসছে', diseaseText: 'নির্ভরযোগ্য মডেল প্রস্তুত না হওয়া পর্যন্ত এই সেবা চালু করা হচ্ছে না।',
+    disease: 'পাতার রোগ গাইড', comingSoon: '', diseaseText: 'লক্ষণ দেখে সম্ভাব্য রোগ ও করণীয় জানুন, পাতার ছবির মান যাচাই করুন।',
     voice: 'কণ্ঠে শুনুন', voiceText: 'বর্তমান মৌসুম ও আবহাওয়ার সারাংশ শুনুন।', footer: 'এগ্রোবাংলা — তথ্যভিত্তিক কৃষি সিদ্ধান্তের সহায়ক।',
     rabi: 'রবি (শীতকাল)', kharif1: 'খরিফ-১ (গ্রীষ্ম ও প্রাক-বর্ষা)', kharif2: 'খরিফ-২ (বর্ষা)',
     nitrogen: 'নাইট্রোজেন', phosphorus: 'ফসফরাস', potassium: 'পটাশিয়াম', temperature: 'তাপমাত্রা', soilPhW2: 'মাটির অম্লতা', rainfall: 'বৃষ্টিপাত',
     refresh: 'হালনাগাদ করুন', favorite: 'পছন্দে রাখুন', favorited: 'পছন্দে আছে', favoritesOnly: 'শুধু পছন্দেরগুলো',
     clearFilters: 'ছাঁকনি মুছুন', noResults: 'কিছু পাওয়া যায়নি। খোঁজ বা ছাঁকনি বদলে দেখুন।',
     prevPhoto: 'আগের ছবি', nextPhoto: 'পরের ছবি', pausePhotos: 'ছবি থামান', playPhotos: 'ছবি চালান',
-    skip: 'মূল অংশে যান', resetSettings: 'সেটিংস আগের মতো করুন', settingsSaved: 'সেটিংস এই ব্রাউজারে সংরক্ষিত থাকে।',
+    skip: 'মূল অংশে যান', resetSettings: 'সেটিংস আগের মতো করুন', settingsSaved: 'সেটিংস সংরক্ষিত থাকে।',
     copy: 'অনুলিপি করুন', copied: 'অনুলিপি হয়েছে।', copyFailed: 'অনুলিপি করা যায়নি; লেখাটি নিজে বেছে নিন।',
     share: 'ভাগ করুন', printPdf: 'ছাপুন / পিডিএফ', reset: 'আবার শুরু করুন', history: 'আগের ফলাফল',
     clearHistory: 'সব মুছুন', restore: 'ফিরিয়ে আনুন', noHistory: 'এখনো কোনো ফলাফল সংরক্ষিত হয়নি। ফসল খুঁজলেই এখানে থাকবে।',
@@ -95,13 +106,13 @@ const T = {
     edit: 'বদলান', cancelEdit: 'বাতিল করুন', saveChanges: 'পরিবর্তন সংরক্ষণ করুন', exportCsv: 'সিএসভি নামান',
     entryDate: 'দামের তারিখ', priceError: 'দাম শূন্যের বেশি হতে হবে।', savedMsg: 'সংরক্ষিত হয়েছে।',
     saveScenario: 'হিসাব সংরক্ষণ করুন', scenarios: 'সংরক্ষিত হিসাব', noScenarios: 'এখনো কোনো হিসাব সংরক্ষিত হয়নি।',
-    uploadLeaf: 'পাতার ছবি দিন', removePhoto: 'ছবি সরান', notDiagnosis: 'এটি রোগ নির্ণয় নয়',
+    uploadLeaf: 'পাতার ছবি দিন', removePhoto: 'ছবি সরান', notDiagnosis: 'নিশ্চিত নির্ণয়ের জন্য উপজেলা কৃষি অফিসে পাতা দেখান',
     leafNote: 'ছবিটি শুধু আপনার ব্রাউজারেই দেখা হয়, কোথাও পাঠানো হয় না। নিচের হিসাব ছবির রঙ ও মানের সাধারণ পর্যবেক্ষণ মাত্র — কোনো রোগের নাম বলা হয় না।',
     imageQuality: 'ছবির মান', dimensions: 'ছবির মাপ', brightness: 'উজ্জ্বলতা', greenShare: 'সবুজ অংশ', yellowShare: 'হলুদ অংশ', brownShare: 'বাদামি অংশ',
     qualityGood: 'ছবিটি পরিষ্কার ও যথেষ্ট বড়। ভবিষ্যতের মডেলের জন্য এমন ছবিই লাগবে।',
     qualityDark: 'ছবিটি অন্ধকার। দিনের আলোয় আবার তুলুন।', qualityBright: 'ছবিটি বেশি উজ্জ্বল। ছায়ায় বা কম আলোয় তুলুন।',
     qualitySmall: 'ছবিটি ছোট। পাতার কাছ থেকে বড় ছবি তুলুন।',
-    futureModel: 'ভবিষ্যতে যা লাগবে: বাংলাদেশের ফসলের নাম-চিহ্নিত পাতার ছবির বড় সংগ্রহ, বিশেষজ্ঞের যাচাই, আর মাঠে পরীক্ষিত মডেল। ততদিন রোগের সন্দেহ হলে উপজেলা কৃষি অফিসে পাতা নিয়ে যান।',
+    futureModel: 'ভালো ছবির জন্য দিনের আলোতে, পাতার কাছ থেকে, ঝাপসা ছাড়া ছবি তুলুন।',
     invalidImage: 'ছবির ফাইল দিন (জেপিজি, পিএনজি বা ওয়েবপি)।', imageTooLarge: 'ছবিটি অনেক বড় (সর্বোচ্চ ৮ মেগাবাইট)। ছোট ছবি দিন।',
     phCheck: 'মাটির অম্লতা বুঝুন', phCheckText: 'মাটি পরীক্ষার অম্লতার মান বসালে তার অর্থ জানা যাবে। এটি সারের পরিমাণ বলে না।',
     phAcid: 'তীব্র অম্লীয় মাটি। চুন বা সংশোধনের আগে মাটি পরীক্ষা ও বিশেষজ্ঞের পরামর্শ নিন।',
@@ -168,7 +179,7 @@ const T = {
     toolCalc: 'সার ও সেচের হিসাব', toolCalcText: 'জমি অনুযায়ী সার ও পানির পরিমাণের ধারণা।',
     toolConvert: 'একক বদলান', toolConvertText: 'বিঘা, শতাংশ, একর আর কেজি-মণ একে অপরের হিসাবে বদলান।',
     toolSeason: 'মৌসুমের ক্যালেন্ডার', toolSeasonText: 'কোন মাসে কোন মৌসুম, আর এখন কোন ফসল বপনের সময়।',
-    toolDisease: 'পাতার ছবি', toolDiseaseText: 'পাতার ছবির মান দেখুন; রোগ নির্ণয় এখনো চালু হয়নি।',
+    toolDisease: 'পাতার রোগ গাইড', toolDiseaseText: 'লক্ষণ, করণীয় ও পাতার ছবির মান যাচাই।',
     converterTitle: 'জমি ও ওজনের একক বদলান', converterText: 'একটি ঘরে সংখ্যা বসালে বাকিগুলো নিজে হিসাব হবে। ১ বিঘা = ৩৩ শতাংশ (বাংলাদেশে প্রচলিত), ১ একর = ১০০ শতাংশ, ১ মণ = ৪০ কেজি।',
     bigha: 'বিঘা', decimal: 'শতাংশ', acre: 'একর', maund: 'মণ',
     bagCalc: 'বস্তা হিসাবে সার', bagSize: 'বস্তার মাপ (কেজি)', bagsNeeded: 'বস্তা লাগবে প্রায়',
@@ -216,28 +227,28 @@ const T = {
     govSources: 'Government sources', dam: 'Department of Agricultural Marketing: daily market prices', tcb: 'Trading Corporation of Bangladesh: daily retail prices', badc: 'Bangladesh Agricultural Development Corporation: seed sale notices',
     seedNote: 'Seed prices vary by season, variety and class. Check the latest government notice.',
     products: 'Product list', searchProduct: 'Search products', catAll: 'All', catVeg: 'Vegetables', catFruit: 'Fruits', catGrain: 'Grains and pulses', catSpice: 'Spices and others',
-    myPrices: 'Prices I collected', myPricesText: 'Record prices you learn at the market. These are your own records, not government prices.',
+    myPrices: 'Prices I collected', myPricesText: 'Record market prices with dates and see the trend.',
     product: 'Product', priceKg: 'Price (taka/kg)', marketName: 'Market name', addPrice: 'Add price', noPrices: 'No prices added yet.',
-    date: 'Date', remove: 'Delete', trend7: 'Last seven days trend (your data)', userData: 'Your own data',
+    date: 'Date', remove: 'Delete', trend7: 'Last seven days trend', userData: 'Your collection',
     costTitle: 'Cost and profit calculator', land: 'Land (decimal)', seedCost: 'Seed cost (taka)', fertCost: 'Fertilizer cost (taka)', labourCost: 'Labour cost (taka)', otherCost: 'Other cost (taka)',
     yieldKg: 'Expected yield (kg)', sellPrice: 'Selling price (taka/kg)', totalCost: 'Total cost', perDecimal: 'Cost per decimal',
-    revenue: 'Expected revenue', profit: 'Expected profit/loss', profitNote: 'This is arithmetic on your numbers, not a profit guarantee.',
+    revenue: 'Expected revenue', profit: 'Expected profit/loss', profitNote: 'Calculated from the numbers you entered.',
     moreTitle: 'Districts, soil and other services', soilTitle: 'Soil layers', soilText: 'Select a layer to learn what it does.',
     explorerTitle: 'District explorer', explorerText: 'Pick any district: weather, season and seasonal crops together.',
     searchDistrict: 'Search districts', allDivisions: 'All divisions', division: 'Division', forecast: 'Coming days forecast',
-    mapNote: 'The map is a simplified position guide, not district boundaries.',
+    mapNote: 'District positions are shown on the map.',
     suitableNow: 'Guidance suitable this season', goMl: 'Choose crops from soil values', goPlanner: 'Open crop planner',
-    toolsTitle: 'Calculators', fertCalc: 'Fertilizer calculator', fertCalcText: 'Adjust the rate per decimal for your land. Rates are examples; set them from a soil test.',
+    toolsTitle: 'Calculators', fertCalc: 'Fertilizer calculator', fertCalcText: 'Adjust the rate per decimal to calculate for your land.',
     ureaRate: 'Urea (kg/decimal)', tspRate: 'TSP (kg/decimal)', mopRate: 'MoP (kg/decimal)', totalKg: 'Total needed', kg: 'kg',
     irrCalc: 'Irrigation water calculator', irrText: 'An estimate of water needed for the land.', waterDepth: 'Water depth (mm)', waterLiters: 'Water needed about', liters: 'litres',
-    disease: 'Leaf disease detection', comingSoon: 'Coming soon', diseaseText: 'This service will not launch until a reliable model is ready.',
+    disease: 'Leaf disease guide', comingSoon: '', diseaseText: 'Match symptoms to likely diseases and actions, and check leaf photo quality.',
     voice: 'Listen by voice', voiceText: 'Hear a summary of the current season and weather.', footer: 'AgroBangla — support for data-driven farming decisions.',
     rabi: 'Rabi (winter)', kharif1: 'Kharif-1 (summer and pre-monsoon)', kharif2: 'Kharif-2 (monsoon)',
     nitrogen: 'Nitrogen', phosphorus: 'Phosphorus', potassium: 'Potassium', temperature: 'Temperature', soilPhW2: 'Soil pH', rainfall: 'Rainfall',
     refresh: 'Refresh', favorite: 'Save as favourite', favorited: 'Favourited', favoritesOnly: 'Favourites only',
     clearFilters: 'Clear filters', noResults: 'Nothing found. Try a different search or filter.',
     prevPhoto: 'Previous photo', nextPhoto: 'Next photo', pausePhotos: 'Pause photos', playPhotos: 'Play photos',
-    skip: 'Skip to main content', resetSettings: 'Reset settings', settingsSaved: 'Settings are saved in this browser.',
+    skip: 'Skip to main content', resetSettings: 'Reset settings', settingsSaved: 'Settings are saved.',
     copy: 'Copy', copied: 'Copied.', copyFailed: 'Copy failed; please select the text manually.',
     share: 'Share', printPdf: 'Print / PDF', reset: 'Reset', history: 'Previous results',
     clearHistory: 'Clear all', restore: 'Restore', noHistory: 'No saved results yet. Run a prediction and it will appear here.',
@@ -251,13 +262,13 @@ const T = {
     edit: 'Edit', cancelEdit: 'Cancel', saveChanges: 'Save changes', exportCsv: 'Export CSV',
     entryDate: 'Price date', priceError: 'Price must be greater than zero.', savedMsg: 'Saved.',
     saveScenario: 'Save calculation', scenarios: 'Saved calculations', noScenarios: 'No saved calculations yet.',
-    uploadLeaf: 'Add a leaf photo', removePhoto: 'Remove photo', notDiagnosis: 'This is not a diagnosis',
+    uploadLeaf: 'Add a leaf photo', removePhoto: 'Remove photo', notDiagnosis: 'For a confirmed diagnosis, show the leaf at your upazila agriculture office',
     leafNote: 'The photo stays in your browser and is sent nowhere. The figures below are a basic observation of colour and quality only — no disease is named.',
     imageQuality: 'Image quality', dimensions: 'Image size', brightness: 'Brightness', greenShare: 'Green share', yellowShare: 'Yellow share', brownShare: 'Brown share',
-    qualityGood: 'The photo is clear and large enough. A future model will need photos like this.',
+    qualityGood: 'The photo is clear and large enough for a good look at the leaf.',
     qualityDark: 'The photo is dark. Retake it in daylight.', qualityBright: 'The photo is too bright. Retake it in softer light.',
     qualitySmall: 'The photo is small. Take a larger photo closer to the leaf.',
-    futureModel: 'What a future model needs: a large labelled collection of Bangladeshi crop leaf photos, expert verification, and field testing. Until then, take a suspected diseased leaf to your upazila agriculture office.',
+    futureModel: 'For a good photo, shoot in daylight, close to the leaf, without blur.',
     invalidImage: 'Please choose an image file (JPG, PNG or WebP).', imageTooLarge: 'The image is too large (maximum 8 MB). Choose a smaller one.',
     phCheck: 'Understand soil pH', phCheckText: 'Enter a soil-test pH value to see what it means. This does not give a fertilizer dose.',
     phAcid: 'Strongly acidic soil. Get a soil test and expert advice before liming or correction.',
@@ -324,7 +335,7 @@ const T = {
     toolCalc: 'Fertilizer & irrigation', toolCalcText: 'Estimate fertilizer and water for your land.',
     toolConvert: 'Unit converter', toolConvertText: 'Convert bigha, decimal, acre and kg–maund.',
     toolSeason: 'Season calendar', toolSeasonText: 'Which season falls in which month, and what to sow now.',
-    toolDisease: 'Leaf photo', toolDiseaseText: 'Check leaf photo quality; disease diagnosis is not live yet.',
+    toolDisease: 'Leaf disease guide', toolDiseaseText: 'Symptoms, actions and leaf photo quality check.',
     converterTitle: 'Land & weight unit converter', converterText: 'Type in one box and the rest calculate automatically. 1 bigha = 33 decimal (common in Bangladesh), 1 acre = 100 decimal, 1 maund = 40 kg.',
     bigha: 'Bigha', decimal: 'Decimal', acre: 'Acre', maund: 'Maund',
     bagCalc: 'Fertilizer in bags', bagSize: 'Bag size (kg)', bagsNeeded: 'Bags needed (approx.)',
@@ -517,6 +528,12 @@ function printDocument(title: string, lines: string[]) {
 interface MlPreset { temp: number; humidity: number; districtEn: string; nonce: number; }
 interface Weather { temp: number; humidity: number; rain: number; days: { date: string; max: number; min: number; rain: number }[]; fetched: string; }
 
+function initialsOf(name: string, lang: Lang) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return lang === 'bn' ? 'কৃ' : 'AG';
+  return parts.slice(0, 2).map((w) => [...w][0]).join('').toUpperCase();
+}
+
 export default function App() {
   const savedSettings = loadJSON('ab-settings', null) as { lang?: Lang; light?: boolean; large?: boolean; lowData?: boolean } | null;
   const [lang, setLang] = useState<Lang>(() => savedSettings?.lang || (localStorage.getItem('ab-lang') as Lang) || 'bn');
@@ -525,8 +542,21 @@ export default function App() {
   const [refreshTick, setRefreshTick] = useState(0); const [slidePaused, setSlidePaused] = useState(false);
   const [selectedCrop, setSelectedCrop] = useState(0); const [mlPreset, setMlPreset] = useState<MlPreset | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [authEmail, setAuthEmail] = useState<string | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => { const onScroll = () => setShowTop(scrollY > 600); addEventListener('scroll', onScroll, { passive: true }); onScroll(); return () => removeEventListener('scroll', onScroll); }, []);
+  useEffect(() => {
+    const check = () => currentUserEmail().then(setAuthEmail).catch(() => setAuthEmail(null));
+    check();
+    addEventListener('ab-auth-updated', check);
+    const sub = supabase?.auth.onAuthStateChange(() => check());
+    return () => { removeEventListener('ab-auth-updated', check); sub?.data.subscription.unsubscribe(); };
+  }, []);
+  const [navProfile, setNavProfile] = useState(() => loadJSON('ab-profile', { name: '', photo: '' }) as { name?: string; photo?: string });
+  useEffect(() => { const upd = () => setNavProfile(loadJSON('ab-profile', { name: '', photo: '' })); addEventListener('ab-profile-updated', upd); addEventListener('storage', upd); return () => { removeEventListener('ab-profile-updated', upd); removeEventListener('storage', upd); }; }, []);
   const [popupCrop, setPopupCrop] = useState<number | null>(null);
-  const [page, setPage] = useState<Page>(() => (location.hash.replace('#/', '') as Page) || 'home');
+  const [page, setPage] = useState<Page>(pageFromHash);
   const [district, setDistrict] = useState(() => { const saved = loadJSON('ab-district', 'Mymensingh'); const i = DISTRICTS.findIndex((d) => d.en === saved); return i >= 0 ? i : Math.max(0, DISTRICTS.findIndex((d) => d.en === 'Mymensingh')); });
   const [homeSaved] = useState(() => loadJSON('ab-home-district', null) as { en: string; mode: 'auto' | 'manual' } | null);
   const [homeDistrict, setHomeDistrict] = useState(() => { const i = homeSaved ? DISTRICTS.findIndex((d) => d.en === homeSaved.en) : -1; return i >= 0 ? i : Math.max(0, DISTRICTS.findIndex((d) => d.en === 'Mymensingh')); });
@@ -558,10 +588,12 @@ export default function App() {
   }, [popupCrop]);
   const toggleFavDistrict = (en: string) => setFavDistricts((f) => (f.includes(en) ? f.filter((x) => x !== en) : [...f, en]));
   useEffect(() => {
-    const onHash = () => setPage((location.hash.replace('#/', '') as Page) || 'home');
+    const onHash = () => setPage(pageFromHash());
     addEventListener('hashchange', onHash); return () => removeEventListener('hashchange', onHash);
   }, []);
-  const go = (p: Page) => { location.hash = `/${p}`; setPage(p); setSettingsOpen(false); scrollTo({ top: 0 }); };
+  const go = (p: Page) => { location.hash = `/${p}`; setPage(p); setSettingsOpen(false); scrollTo({ top: 0 }); track(`page:${p}`); pushRecent(p, p); };
+  useEffect(() => { flushQueue().catch(() => {}); const on = () => flushQueue().catch(() => {}); addEventListener('online', on); return () => removeEventListener('online', on); }, []);
+  useEffect(() => { const names: Record<string, string> = { home: t.home, ml: t.ml, training: t.training, planner: t.planner, market: t.market, more: t.more, profile: lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile', business: lang === 'bn' ? 'ব্যবসার জন্য' : 'For business', community: lang === 'bn' ? 'কৃষক সমাজ' : 'Farmer community', tools: lang === 'bn' ? 'স্মার্ট চাষের সরঞ্জাম' : 'Smart farming tools', admin: 'Admin', notfound: '404' }; document.title = page === 'home' ? 'AgroBangla — ' + t.tagline : `${names[page] || ''} · AgroBangla`; }, [page, lang]);
   const goPlannerCrop = (i: number) => { setSelectedCrop(i); go('planner'); };
   const goMlWithWeather = (w: Weather, districtEn: string) => { setMlPreset({ temp: w.temp, humidity: w.humidity, districtEn, nonce: Date.now() }); go('ml'); };
   useEffect(() => {
@@ -612,20 +644,26 @@ export default function App() {
   useEffect(() => {
     if (autoTried.current || homeManual) return; autoTried.current = true; useMyLocation();
   }, []);
+  const shortNav: Record<string, string> = lang === 'bn' ? { home: 'হোম', ml: 'ফসল', training: 'ট্রেনিং', planner: 'পরিকল্পনা', market: 'বাজার', more: 'আরো' } : { home: 'Home', ml: 'Crop', training: 'Training', planner: 'Planner', market: 'Market', more: 'More' };
   const navItems: [Page, string][] = [['home', t.home], ['ml', t.ml], ['training', t.training], ['planner', t.planner], ['market', t.market], ['more', t.more], ['profile', lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile']];
   const slides = HERO_SLIDES;
   const seasonCrops = GUIDE.filter((g) => g.seasons.includes(seasonCode()));
   const dName = lang === 'bn' ? DISTRICTS[homeDistrict].bn : DISTRICTS[homeDistrict].en;
   return (
-    <div className={`app ${light ? 'light' : 'dark'} ${large ? 'large' : ''} ${lowData ? 'lowdata' : ''}`}>
-      <a className="skip-link" href="#main-content">{t.skip}</a>
+    <><ModalGuard /><div className={`app ${light ? 'light' : 'dark'} ${large ? 'large' : ''} ${lowData ? 'lowdata' : ''}`}>
+      <a className="skip-link" href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus(); }}>{t.skip}</a>
       <header className="nav">
         <button className="brand" onClick={() => go('home')} aria-label={t.brand}>
           <Logo /><span className="brand-text"><strong>{t.brand}</strong><small>{t.tagline}</small></span>
         </button>
-        <nav className="navlinks" aria-label={t.brand}>{navItems.map(([p, label]) => <button key={p} className={page === p ? 'active' : ''} aria-current={page === p ? 'page' : undefined} onClick={() => go(p)}>{label}</button>)}</nav>
+        <nav className="navlinks" aria-label={t.brand}>{navItems.filter(([p]) => p !== 'profile').map(([p, label]) => <button key={p} className={page === p ? 'active' : ''} aria-current={page === p ? 'page' : undefined} onClick={() => go(p)}>{label}</button>)}</nav>
         <div className="settings-wrap">
-          <button className="settings-btn" onClick={() => setSettingsOpen(!settingsOpen)} aria-expanded={settingsOpen} aria-haspopup="true">⚙ {t.settings}</button>
+          <GlobalSearch lang={lang} go={(p) => go(p as Page)} crops={[...GUIDE.map((g, i) => ({ ...g, page: 'planner', cropIndex: i })), ...Object.values(CROP_NAMES).filter((c) => !GUIDE.some((g) => g.en === c.en)).map((c) => ({ ...c, page: 'ml' }))]} openCrop={goPlannerCrop} />
+          <NotificationBell lang={lang} go={(p) => go(p as Page)} weatherWarn={weather && (weather.days.some((d) => d.rain >= 20) || weather.days.some((d) => d.max >= 38)) ? (lang === 'bn' ? 'আবহাওয়া সতর্কতা: আগামী দিনে ভারী বৃষ্টি বা তীব্র গরম হতে পারে।' : 'Weather warning: heavy rain or extreme heat possible in coming days.') : null} />
+          {authEmail
+            ? <button className={`nav-avatar${page === 'profile' ? ' active' : ''}`} onClick={() => go('profile')} aria-label={lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile'} title={authEmail}>{navProfile.photo ? <img loading="lazy" decoding="async" src={navProfile.photo} alt="" /> : <span>{initialsOf(navProfile.name || authEmail, lang)}</span>}</button>
+            : <button className="nav-login-btn" onClick={() => setLoginOpen(true)} aria-haspopup="dialog">🔐 {lang === 'bn' ? 'লগইন' : 'Login'}</button>}
+          <button className="settings-btn gear-only" onClick={() => setSettingsOpen(!settingsOpen)} aria-expanded={settingsOpen} aria-haspopup="true" aria-label={t.settings} title={t.settings}>⚙</button>
           {settingsOpen && (
             <div className="settings-menu">
               <label>{t.language}<span className="seg">
@@ -636,12 +674,17 @@ export default function App() {
                 <button className={!light ? 'on' : ''} aria-pressed={!light} onClick={() => setLight(false)}>🌙 {t.darkMode}</button></span></label>
               <label className="check"><input type="checkbox" checked={large} onChange={(e) => setLarge(e.target.checked)} /> {t.large}</label>
               <label className="check"><input type="checkbox" checked={lowData} onChange={(e) => setLowData(e.target.checked)} /> {t.lowData}</label>
-              <small className="settings-note">{t.settingsSaved}</small>
+              <SettingsExtras lang={lang} /><small className="settings-note">{t.settingsSaved}</small>
               <button className="ghost dark small-btn" onClick={() => { setLang('bn'); setLight(true); setLarge(false); setLowData(false); }}>{t.resetSettings}</button>
             </div>)}
         </div>
       </header>
       <main id="main-content" tabIndex={-1} key={page} className="page-enter">
+        {page !== 'home' && page !== 'notfound' && (
+          <nav className="breadcrumb" aria-label="breadcrumb">
+            <button onClick={() => go('home')}>{t.home}</button><span aria-hidden="true">›</span>
+            <span aria-current="page">{{ ml: t.ml, training: t.training, planner: t.planner, market: t.market, more: t.more, profile: lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile', business: lang === 'bn' ? 'ব্যবসার জন্য' : 'For business', community: lang === 'bn' ? 'কৃষক সমাজ' : 'Farmer community', tools: lang === 'bn' ? 'স্মার্ট চাষের সরঞ্জাম' : 'Smart farming tools', admin: 'Admin' }[page]}</span>
+          </nav>)}
         {page === 'home' && (<>
           <section className="hero">
             {!lowData && slides.map((src, i) => mountedSlides.has(i) ? <img key={src} src={src} alt="" decoding="async" fetchPriority={i === slide ? 'high' : 'low'} className={`hero-img ${i === slide ? 'show' : ''}`} /> : null)}
@@ -685,7 +728,7 @@ export default function App() {
           </section>
           <section className="section services"><div className="reveal"><h2>{t.summaryTitle}</h2><p className="lead">{t.summaryText}</p></div>
             <div className="cards">
-              {([['ml', '🌾', 'chip-green', t.cardMl, t.cardMlText, 'images/soil-hands.jpg'], ['planner', '🗓️', 'chip-gold', t.cardPlanner, t.cardPlannerText, 'images/hero-mustard.jpg'], ['market', '🧺', 'chip-orange', t.cardMarket, t.cardMarketText, 'images/market.jpg'], ['more', '🗺️', 'chip-sky', t.cardMore, t.cardMoreText, 'images/hero-farmers.jpg']] as [Page, string, string, string, string, string][]).map(([p, icon, chip, title, text, img], i) => (
+              {([['ml', '🌾', 'chip-green', t.cardMl, t.cardMlText, 'images/soil-hands.jpg'], ['planner', '🗓️', 'chip-gold', t.cardPlanner, t.cardPlannerText, 'images/hero-mustard.jpg'], ['market', '🧺', 'chip-orange', t.cardMarket, t.cardMarketText, 'images/market.jpg'], ['more', '🗺️', 'chip-sky', t.cardMore, t.cardMoreText, 'images/hero-farmers.jpg'], ['community', '👨‍🌾', 'chip-green', lang === 'bn' ? 'কৃষক সমাজ' : 'Farmer community', lang === 'bn' ? 'প্রশ্ন, উত্তর, বিশেষজ্ঞ পরামর্শ ও সফলতার গল্প।' : 'Questions, answers, expert advice and success stories.', 'images/hero-harvest.jpg'], ['tools', '🛠️', 'chip-gold', lang === 'bn' ? 'স্মার্ট চাষের সরঞ্জাম' : 'Smart farming tools', lang === 'bn' ? 'মাটির স্কোর, সারের সময়সূচি ও ৭ দিনের আবহাওয়া।' : 'Soil score, fertilizer schedule and 7-day weather.', 'images/hero-planting.jpg']] as [Page, string, string, string, string, string][]).map(([p, icon, chip, title, text, img], i) => (
                 <button key={p} className="card service-card reveal" style={{ '--d': `${i * 140}ms` } as React.CSSProperties} onClick={() => go(p)}>
                   {!lowData && <span className="card-photo"><img src={img} alt="" loading="lazy" decoding="async" /><span className={`card-icon ${chip}`}>{icon}</span></span>}
                   {lowData && <span className={`card-icon ${chip}`}>{icon}</span>}
@@ -706,14 +749,30 @@ export default function App() {
           </section>
           <ReminderSection lang={lang} />
           <FarmerTools lang={lang} districtIndex={homeDistrict} />
+          <TrustSection lang={lang} go={(p) => go(p as Page)} />
         </>)}
-        {page === 'ml' && <MlPage lang={lang} lowData={lowData} district={homeDistrict} preset={mlPreset} />}
+        {page === 'ml' && <><MlPage lang={lang} lowData={lowData} district={homeDistrict} preset={mlPreset} /><MlActionPlan lang={lang} /><ScenarioCompare lang={lang} /></>}
         {page === 'training' && <TrainingPage lang={lang} lowData={lowData} heading={<PageHeading text={t.trainingTitle} lang={lang} lowData={lowData} />} />}
         {page === 'planner' && <PlannerPage lang={lang} lowData={lowData} sel={selectedCrop} setSel={setSelectedCrop} />}
-        {page === 'market' && (<><MarketPage lang={lang} lowData={lowData} /><section className="section"><MarketplaceSection lang={lang} /></section></>)}
-        {page === 'profile' && <ProfilePage lang={lang} />}
+        {page === 'market' && (<><MarketPage lang={lang} lowData={lowData} /><PriceTrendCard lang={lang} /><section className="section"><MarketplaceSection lang={lang} /></section></>)}
+        {page === 'profile' && (<><ProfilePage lang={lang} onOpenLogin={() => setLoginOpen(true)} /><ActivityAndNext lang={lang} go={(p) => go(p as Page)} /><ProfileBadgesCard lang={lang} /><DataSection lang={lang} go={(p) => go(p as Page)} /></>)}
+        {page === 'community' && <React.Suspense fallback={<section className="section page"><p className="lead">{t.loading}</p></section>}><CommunityPage lang={lang} /></React.Suspense>}
+        {page === 'tools' && <React.Suspense fallback={<section className="section page"><p className="lead">{t.loading}</p></section>}><ToolsPage lang={lang} districtIndex={homeDistrict} /></React.Suspense>}
+        {page === 'business' && <BusinessPage lang={lang} />}
+        {page === 'admin' && <AdminPage lang={lang} />}
+{page === 'notfound' && (
+          <section className="section page notfound">
+            <p className="notfound-code" aria-hidden="true">404</p>
+            <h2>{lang === 'bn' ? 'পাতাটি পাওয়া যায়নি' : 'Page not found'}</h2>
+            <p className="lead">{lang === 'bn' ? 'ঠিকানাটি যাচাই করুন, অথবা হোম থেকে আবার শুরু করুন।' : 'Check the address, or start again from home.'}</p>
+            <div className="row action-row">
+              <button className="primary" onClick={() => go('home')}>{t.home}</button>
+              <button className="ghost dark" onClick={() => go('ml')}>{t.ml}</button>
+            </div>
+          </section>)}
         {page === 'more' && <MorePage lang={lang} district={district} setDistrict={setDistrict} lowData={lowData} go={go} favDistricts={favDistricts} toggleFavDistrict={toggleFavDistrict} goPlannerCrop={goPlannerCrop} goMlWithWeather={goMlWithWeather} />}
       </main>
+      {showTop && <button className="back-top" onClick={() => scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })} aria-label={lang === 'bn' ? 'উপরে যান' : 'Back to top'} title={lang === 'bn' ? 'উপরে যান' : 'Back to top'}>↑</button>}
       <footer className="site-footer">
         <div className="footer-grid">
           <div className="footer-brand">
@@ -728,6 +787,10 @@ export default function App() {
             <button className="footer-link" onClick={() => go('planner')}>{t.cardPlanner}</button>
             <button className="footer-link" onClick={() => go('market')}>{t.cardMarket}</button>
             <button className="footer-link" onClick={() => go('more')}>{t.cardMore}</button>
+            <button className="footer-link" onClick={() => go('community')}>{lang === 'bn' ? 'কৃষক সমাজ' : 'Farmer community'}</button>
+            <button className="footer-link" onClick={() => go('tools')}>{lang === 'bn' ? 'স্মার্ট চাষের সরঞ্জাম' : 'Smart farming tools'}</button>
+            <button className="footer-link" onClick={() => go('business')}>{lang === 'bn' ? 'ব্যবসার জন্য' : 'For business'}</button>
+            <button className="footer-link" onClick={() => go('business')}>{lang === 'bn' ? 'গোপনীয়তা ও শর্ত' : 'Privacy and terms'}</button>
           </nav>
           <div className="footer-col"><h4>{t.dataSources}</h4>
             <a className="footer-link" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo — {t.todayWeather}</a>
@@ -738,7 +801,7 @@ export default function App() {
         </div>
         <div className="footer-bottom">
           <span>© {fmtNum(new Date().getFullYear(), lang)} {t.brand} · {t.rights}</span>
-          <span>{t.footerNote}</span>
+          <span>{t.footerNote} · v15.0.0</span>
         </div>
       </footer>
       {popupCrop !== null && (() => { const g = GUIDE[popupCrop]; const nut = NUTRITION[g.en]; return (
@@ -786,8 +849,14 @@ export default function App() {
             </div>
           </div>
         </div>)}
-      <nav className="bottomnav" aria-label={t.brand}>{navItems.map(([p, label]) => <button key={p} className={page === p ? 'active' : ''} aria-current={page === p ? 'page' : undefined} onClick={() => go(p)}>{label}</button>)}</nav>
-    </div>
+      <ToastHost /><ShortcutsAndQuick lang={lang} go={(p) => go(p as Page)} />
+      <AuthModal lang={lang} open={loginOpen} onClose={() => setLoginOpen(false)} onAuthed={(email, name) => { setAuthEmail(email); if (name && !navProfile.name) { const prof = { ...loadJSON('ab-profile', {}), name }; saveJSON('ab-profile', prof); dispatchEvent(new Event('ab-profile-updated')); } go('profile'); }} />
+      <nav className="bottomnav" aria-label={t.brand}>{navItems.map(([p, label]) => p === 'profile'
+          ? authEmail
+            ? <button key={p} className={page === p ? 'active bottom-avatar-btn' : 'bottom-avatar-btn'} aria-current={page === p ? 'page' : undefined} aria-label={label} title={label} onClick={() => go(p)}><span className="bottom-avatar">{navProfile.photo ? <img loading="lazy" decoding="async" src={navProfile.photo} alt="" /> : initialsOf(navProfile.name || authEmail, lang)}</span></button>
+            : <button key={p} className="bottom-login-btn" aria-haspopup="dialog" onClick={() => setLoginOpen(true)}>🔐 {lang === 'bn' ? 'লগইন' : 'Login'}</button>
+          : <button key={p} className={page === p ? 'active' : ''} aria-current={page === p ? 'page' : undefined} aria-label={label} title={label} onClick={() => go(p)}>{shortNav[p] || label}</button>)}</nav>
+    </div></>
   );
 }
 
@@ -1063,7 +1132,7 @@ function MlPage({ lang, lowData, district, preset }: { lang: Lang; lowData: bool
     setResult(top3);
     const entry: MlHistoryEntry = { id: Date.now(), date: new Date().toISOString().slice(0, 10), values: [...values], top: top3 };
     setHistory((h) => { const next = [entry, ...h.filter((e) => JSON.stringify(e.values) !== JSON.stringify(values))].slice(0, 20); saveJSON('ab-ml-history', next); return next; });
-    pushRow('predictions', { inputs: values, top_crop: top3[0]?.crop || '', confidence: top3[0]?.probability || 0 });
+    dispatchEvent(new Event('ab-ml-updated')); pushRow('predictions', { inputs: values, top_crop: top3[0]?.crop || '', confidence: top3[0]?.probability || 0 });
   };
   const cropName = (crop: string) => { const n = CROP_NAMES[crop]; return n ? (lang === 'bn' ? n.bn : n.en) : crop; };
   const resultText = () => result ? [
@@ -1324,7 +1393,7 @@ function MlPage({ lang, lowData, district, preset }: { lang: Lang; lowData: bool
             <li key={h.id}><span>{fmtNum(h.date, lang)} · {h.top.map((r) => `${cropName(r.crop)} ${fmtNum((r.probability * 100).toFixed(1), lang)}%`).join(' · ')}</span>
               <span className="row action-row">
                 <button className="ghost dark small-btn" onClick={() => { setValues(h.values); setBlocked(false); setResult(predictCrops(h.values).filter((r) => r.probability > 0.004).slice(0, 3)); scrollTo({ top: 0, behavior: 'smooth' }); }}>{t.restore}</button>
-                <button className="mini-btn" onClick={() => setHistory((all) => { const next = all.filter((e) => e.id !== h.id); saveJSON('ab-ml-history', next); return next; })}>{t.remove}</button>
+                <button className="mini-btn" onClick={() => { if (!confirm(lang === 'bn' ? 'এই ফলাফলটি মুছবেন?' : 'Delete this result?')) return; setHistory((all) => { const next = all.filter((e) => e.id !== h.id); saveJSON('ab-ml-history', next); return next; }); }}>{t.remove}</button>
               </span></li>))}
           </ul>)}
       </div>
@@ -1581,7 +1650,7 @@ function MarketPage({ lang, lowData }: { lang: Lang; lowData: boolean }) {
             <td>{diff === null ? t.noChange : <span className={`match ${diff > 0 ? 'high' : diff < 0 ? 'in' : 'low'}`}>{diff > 0 ? '↑ +' : diff < 0 ? '↓ ' : '= '}{fmtNum(Math.abs(diff).toFixed(2), lang)}</span>}</td>
             <td>{e.market || '—'}</td><td>{srcLabel}</td>
             <td><button className="mini-btn edit-btn" onClick={() => startEdit(i)}>{t.edit}</button>
-            <button className="mini-btn" onClick={() => { save(entries.filter((_, j) => j !== i)); if (editIndex === i) setEditIndex(null); }}>{t.remove}</button></td></tr>); })}
+            <button className="mini-btn" onClick={() => { if (!confirm(lang === 'bn' ? 'এই দামটি মুছবেন?' : 'Delete this price?')) return; save(entries.filter((_, j) => j !== i)); if (editIndex === i) setEditIndex(null); }}>{t.remove}</button></td></tr>); })}
           </tbody></table></div>)}
       </div>
       <div className="panel"><h3>{t.costTitle}</h3>
@@ -1610,7 +1679,7 @@ function MarketPage({ lang, lowData }: { lang: Lang; lowData: boolean }) {
             <li key={sc.id}><span>{fmtNum(sc.date, lang)} · {t.land}: {fmtNum(sc.land, lang)} · {t.profit}: {fmtNum(sc.profit.toLocaleString('en-US'), lang)} {taka}</span>
               <span className="row action-row">
                 <button className="ghost dark small-btn" onClick={() => { setLand(sc.land); setCosts(sc.costs); setYieldKg(sc.yieldKg); setSellPrice(sc.sellPrice); }}>{t.restore}</button>
-                <button className="mini-btn" onClick={() => setScenarios((all) => { const next = all.filter((e) => e.id !== sc.id); saveJSON('ab-scenarios', next); return next; })}>{t.remove}</button>
+                <button className="mini-btn" onClick={() => { if (!confirm(lang === 'bn' ? 'এই হিসাবটি মুছবেন?' : 'Delete this scenario?')) return; setScenarios((all) => { const next = all.filter((e) => e.id !== sc.id); saveJSON('ab-scenarios', next); return next; }); }}>{t.remove}</button>
               </span></li>))}
           </ul>)}
         <small>{t.profitNote}</small></div></section>
@@ -1844,8 +1913,8 @@ function DiseasePanel({ lang }: { lang: Lang }) {
   };
   const quality = analysis ? (Math.min(analysis.width, analysis.height) < 500 ? t.qualitySmall : analysis.brightness < 55 ? t.qualityDark : analysis.brightness > 215 ? t.qualityBright : t.qualityGood) : '';
   return (
-    <div className="panel"><h3>{t.disease} <span className="badge">{t.comingSoon}</span></h3>
-      <p>{t.diseaseText}</p><p className="warn amber">⚠️ {t.notDiagnosis}. {t.leafNote}</p>
+    <div className="panel"><h3>{t.disease}</h3>
+      <p>{t.diseaseText}</p><p className="season-note">{t.notDiagnosis}. {t.leafNote}</p>
       <div className="row action-row">
         <label className="ghost dark file-label">{t.uploadLeaf}
           <input type="file" accept="image/*" className="file-input" onChange={(e) => onFile(e.target.files?.[0])} /></label>
@@ -1853,7 +1922,7 @@ function DiseasePanel({ lang }: { lang: Lang }) {
       </div>
       {error && <p className="warn red" role="alert">{error}</p>}
       {analysis && (<div className="leaf-grid">
-        <img src={analysis.url} alt={t.uploadLeaf} className="leaf-preview" decoding="async" />
+        <img loading="lazy" decoding="async" src={analysis.url} alt={t.uploadLeaf} className="leaf-preview" />
         <div><h4>{t.imageQuality}</h4>
           <ul className="calc-list">
             <li>{t.dimensions}: <b>{fmtNum(analysis.width, lang)} × {fmtNum(analysis.height, lang)}</b></li>

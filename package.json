@@ -20,5 +20,5 @@
     "test": "node tests/ml-smoke.mjs"
   },
   "type": "module",
-  "version": "10.7.0"
+  "version": "16.0.0"
 }

@@ -305,7 +305,7 @@ export default function HowItWorks({ lang, values, labels, topCrop, topProbabili
           {stage === 4 && (
             <div className="how-result">
               {photo && !lowData
-                ? <img src={photo} alt={cropName(topCrop)} decoding="async" />
+                ? <img loading="lazy" decoding="async" src={photo} alt={cropName(topCrop)} />
                 : <span className="how-result-icon">{CROP_NAMES[topCrop]?.icon}</span>}
               <div>
                 <strong>{cropName(topCrop)}</strong>

@@ -1,0 +1,10 @@
+.breadcrumb{display:flex;align-items:center;gap:.45rem;max-width:1180px;margin:0 auto;padding:.85rem 1.1rem 0;font-size:.92rem}
+.breadcrumb button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.breadcrumb span[aria-current]{font-weight:700}
+.back-top{position:fixed;right:1rem;bottom:5.2rem;z-index:60;width:44px;height:44px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:#1d7a3a;color:#fff;font-size:1.25rem;line-height:1;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.back-top:hover{filter:brightness(1.08)}
+.back-top:focus-visible,.breadcrumb button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.notfound{text-align:center}
+.notfound-code{font-size:4.5rem;font-weight:800;line-height:1;margin:1rem 0 .25rem;color:#1d7a3a}
+.notfound .action-row{justify-content:center}
+@media(min-width:861px){.back-top{bottom:1.2rem}}
