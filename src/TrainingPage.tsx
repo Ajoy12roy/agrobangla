@@ -3,12 +3,16 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 type Lang = 'bn' | 'en';
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
-const DURATIONS = [5600, 4600, 5600, 6800, 6000, 7600, 5600, 5600, 7600];
+const DURATIONS = [5600, 4600, 5600, 6800, 6000, 7600, 5600, 5600, 7600, 9400];
 const STARTS = DURATIONS.reduce<number[]>((a, _d, i) => [...a, i === 0 ? 0 : a[i - 1] + DURATIONS[i - 1]], []);
 const TOTAL = DURATIONS.reduce((a, b) => a + b, 0);
 const BN = '০১২৩৪৫৬৭৮৯';
 const fmt = (v: number | string, lang: Lang) => (lang === 'bn' ? String(v).replace(/[0-9]/g, (d) => BN[+d]) : String(v));
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const boldNums = (text: string) =>
+  text.split(/([0-9০-৯][0-9০-৯,./%]*)/g).map((part, idx) =>
+    /^[0-9০-৯]/.test(part) ? <strong key={idx} className="tp-flow-num">{part}</strong> : part,
+  );
 const ease = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 const stag = (p: number, i: number, n: number) => clamp01(p * (n + 5) - i) ** 0.7;
 
@@ -29,10 +33,33 @@ const SAMPLE = [
 ];
 const WRONG = new Set([123, 287, 401]);
 
+const FLOW: Record<Lang, [string, string][]> = {
+  bn: [
+    ['Kaggle তথ্য (২,২০০ সারি)', 'মডেল শেখার জন্য আসল মাটি ও আবহাওয়ার উদাহরণ'],
+    ['তথ্য পরিষ্কার', 'ফাঁকা বা নকল সারি না থাকায় পক্ষপাত হয় না'],
+    ['Train/Test ভাগ (১,৭৬০/৪৪০)', 'সৎ পরীক্ষার জন্য ৪৪০টি অদেখা সারি আলাদা রাখা'],
+    ['5-Fold ক্রস-ভ্যালিডেশন', '৫ ভাঁজের গড় ভাগ্যনির্ভর ফল এড়ায়'],
+    ['৬ মডেলের তুলনা', 'Test না ছুঁয়ে সেরা মডেল বেছে নেওয়া'],
+    ['র‍্যান্ডম ফরেস্ট বাছাই (৩০০ গাছ)', '৩০০ গাছ মিলে ভোট দিয়ে ভুল কমায়'],
+    ['ফলাফল যাচাই ৯৯.৩২%', 'অদেখা তথ্যে ৪৩৭/৪৪০ সঠিকতার প্রমাণ'],
+    ['AgroBangla ওয়েবসাইট (ধান ৯৫%)', 'কৃষকের মাটির মানে তাৎক্ষণিক ফসলের পরামর্শ'],
+  ],
+  en: [
+    ['Kaggle Dataset (2,200 records)', 'Real soil & climate examples for the model to learn'],
+    ['Data Cleaning', 'Zero missing or duplicate rows avoids bias'],
+    ['Train/Test Split (1,760/440)', 'Keeps 440 unseen rows for an honest check'],
+    ['5-Fold Cross-Validation', 'Mean of 5 folds prevents lucky splits'],
+    ['6 Models Compared', 'Picks the strongest model without touching test data'],
+    ['Random Forest Selected (300 trees)', '300 trees vote together to reduce errors'],
+    ['Test Result 99.32%', 'Proves 437/440 accuracy on unseen data'],
+    ['AgroBangla Website (Rice 95%)', 'Turns soil inputs into crop advice for farmers'],
+  ],
+};
+
 const STR = {
   bn: {
     lead: 'Kaggle-এর তথ্য থেকে ওয়েবসাইটের ফলাফল পর্যন্ত — মডেলটি ঠিক কীভাবে, কোন হিসাব করে শিখলো।',
-    titles: ['তথ্যের উৎস: Kaggle', 'পরিষ্কার যাচাই', 'Train / Test ভাগ', '5-Fold Cross-Validation', 'ছয় মডেলের তুলনা', 'গাছের গণিত: Gini', 'চূড়ান্ত পরীক্ষা', 'ভোট থেকে ফলাফল', 'AgroBangla: কৃষকের হাতে'],
+    titles: ['তথ্যের উৎস: Kaggle', 'পরিষ্কার যাচাই', 'Train / Test ভাগ', '5-Fold Cross-Validation', 'ছয় মডেলের তুলনা', 'গাছের গণিত: Gini', 'ফলাফল যাচাই', 'ভোট থেকে ফলাফল', 'AgroBangla: কৃষকের হাতে', 'সম্পূর্ণ কর্মপ্রবাহ'],
     captions: [
       'Kaggle-এর Crop Recommendation dataset: ২,২০০ সারি, ২২ ফসল × ১০০টি, প্রতি সারিতে ৭টি মান + ফসলের নাম।',
       'যাচাইয়ে ফাঁকা মান ০, হুবহু নকল সারি ০ — প্রতিটি ফসল সমান ১০০টি করে।',
@@ -43,6 +70,7 @@ const STR = {
       'আলাদা রাখা ৪৪০ Test সারিতে ৪৩৭ সঠিক, ৩ ভুল — Accuracy = ৪৩৭/৪৪০ × ১০০ = ৯৯.৩২%।',
       'ওয়েবসাইটে একটি উদাহরণে ৩০০ গাছের ২৮৫টি ধানকে ভোট দেয় — ২৮৫/৩০০ = ৯৫% সম্ভাবনা।',
       'Kaggle-এর তথ্য থেকে শেখা মডেল এখন AgroBangla-তে — কৃষক নিজের মাটির মান দিয়ে ফসলের পরামর্শ পান।',
+      'Kaggle তথ্য থেকে AgroBangla ওয়েবসাইট পর্যন্ত — প্রতিটি ধাপ ও তার কারণ এক নজরে।',
     ],
     source: 'উৎস', rows: 'সারি', crops: 'ফসল', per: 'প্রতি ফসল ১০০টি', feats: '৭টি feature + label',
     missing: 'ফাঁকা মান', dup: 'নকল সারি', balanced: 'প্রতি ফসল সমান', clean: 'তথ্য পরিষ্কার ✓',
@@ -60,7 +88,7 @@ const STR = {
   },
   en: {
     lead: 'From Kaggle data to the website result — exactly how the model learned, and the maths behind it.',
-    titles: ['Source: Kaggle dataset', 'Clean audit', 'Train / test split', '5-fold cross-validation', 'Six models compared', 'Tree maths: Gini', 'Final test', 'Votes to result', 'AgroBangla finale'],
+    titles: ['Source: Kaggle dataset', 'Clean audit', 'Train / test split', '5-fold cross-validation', 'Six models compared', 'Tree maths: Gini', 'Test Result', 'Votes to result', 'AgroBangla finale', 'Full workflow'],
     captions: [
       'Kaggle Crop Recommendation dataset: 2,200 rows, 22 crops × 100, seven values + crop label per row.',
       'Audit: 0 missing values, 0 duplicate rows — every crop has exactly 100 rows.',
@@ -71,6 +99,7 @@ const STR = {
       'On the held-out 440 test rows: 437 correct, 3 wrong — accuracy = 437/440 × 100 = 99.32%.',
       'On the website, 285 of 300 trees vote rice for one example — 285/300 = 95% probability.',
       'The model trained on Kaggle data now lives in AgroBangla — farmers enter their soil values and get crop advice.',
+      'From Kaggle dataset to AgroBangla website — every step and why it was done.',
     ],
     source: 'Source', rows: 'rows', crops: 'crops', per: '100 per crop', feats: '7 features + label',
     missing: 'Missing values', dup: 'Duplicate rows', balanced: 'Every crop equal', clean: 'Data is clean ✓',
@@ -353,7 +382,7 @@ export default function TrainingPage({ lang, lowData, heading }: { lang: Lang; l
           </div>
         );
       }
-      default: return (
+      case 8: return (
         <div className="tp-scene tp-finale">
           <div className="tp-finale-card" style={{ opacity: e, transform: `perspective(1000px) rotateY(${-7 + 7 * e}deg) translateY(${26 * (1 - e)}px)` }}>
             <span className="tp-finale-sun" aria-hidden="true" /><span className="tp-finale-hill fh1" aria-hidden="true" /><span className="tp-finale-hill fh2" aria-hidden="true" /><span className="tp-finale-field" aria-hidden="true" />
@@ -370,6 +399,37 @@ export default function TrainingPage({ lang, lowData, heading }: { lang: Lang; l
           </div>
         </div>
       );
+      default: {
+        const sceneMs = reduced || finished ? DURATIONS[9] : Math.max(0, elapsed - STARTS[9]);
+        const stepMs = 800;
+        const rows = FLOW[lang];
+        return (
+          <div className="tp-scene tp-flow-scene">
+            <div className="tp-flow-list">
+              {rows.map(([label, why], i) => {
+                const lit = sceneMs >= i * stepMs;
+                const arrowFill = i < rows.length - 1 ? clamp01((sceneMs - i * stepMs) / stepMs) : 0;
+                return (
+                  <div key={i} className="tp-flow-item">
+                    <div className="tp-flow-left">
+                      <div className={`tp-flow-box${lit ? ' lit' : ''}`}>
+                        <span className="tp-flow-mark">{lit ? '✓' : '•'}</span>
+                        <span className="tp-flow-text">{boldNums(label)}</span>
+                      </div>
+                      {i < rows.length - 1 && (
+                        <div className="tp-flow-arrow" aria-hidden="true">
+                          <i style={{ height: `${arrowFill * 100}%` }} />
+                        </div>
+                      )}
+                    </div>
+                    <p className={`tp-flow-why${lit ? ' lit' : ''}`}><span>{boldNums(why)}</span></p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
     }
   };
 
@@ -412,6 +472,8 @@ export default function TrainingPage({ lang, lowData, heading }: { lang: Lang; l
           </button>
         )}
 
+        <p className="tp-in-caption" aria-live="polite">{s.captions[scene]}</p>
+
         <div className="tp-bottombar" onClick={(ev) => ev.stopPropagation()} onDoubleClick={(ev) => ev.stopPropagation()}>
           <div
             className="tp-progress"
@@ -447,16 +509,6 @@ export default function TrainingPage({ lang, lowData, heading }: { lang: Lang; l
           </div>
         </div>
       </div>
-
-      <div className="tp-below" key={`below-${scene}`} aria-live="polite">
-        <h3>{fmt(scene + 1, lang)}. {s.titles[scene]}</h3>
-        <p className="tp-below-caption">{s.captions[scene]}</p>
-        <p><b>{s.didL}:</b> {EXPLAIN[lang][scene][0]}</p>
-        <p><b>{s.whyL}:</b> {EXPLAIN[lang][scene][1]}</p>
-      </div>
-
-      {reduced && <p className="tp-note tp-manual">{s.manual}</p>}
-      <p className="tp-note tp-real">✓ {s.real}</p>
     </section>
   );
 }
