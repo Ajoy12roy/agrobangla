@@ -114,3 +114,19 @@ npm run build
   today/yesterday/7-day market history.
 - Validated leaf disease model before enabling detection.
 - Weekly market price email with a backend and email service.
+
+## Farmer profile and Phase 2 tools
+
+- My Profile page: farmer profile, own plots, ML prediction history, favourite crops, settings, and login/signup.
+- Accounts use Supabase (free tier). Copy `.env.example` to `.env`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, and run `supabase/schema.sql` once in the Supabase SQL Editor. Without `.env`, the profile runs in a clearly labelled local demo mode.
+- Phase 2 tools on the More page: disease guide (general information, not diagnosis), fertilizer dose calculator, yield/profit estimator, and a field-data submission form for future Bangladesh retraining.
+
+## Farmer profile, marketplace and offline support
+
+- Farmer profile with plots, ML prediction history, favourites and settings
+- Supabase-ready accounts and data sync (profiles, plots, predictions, field reports, marketplace listings, price alerts, reminders) with Row Level Security; see `supabase/schema.sql`
+- Farmer marketplace for direct crop selling, price alerts from recorded prices, and social sharing
+- Weather warnings, irrigation/fertilizer reminders, voice assistant, installable PWA with offline cache
+- Leaf disease guide, fertilizer dose calculator, yield/profit estimator and field-data submission
+
+Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable key only) to enable accounts and sync. Without them the app runs in clearly labelled local mode.

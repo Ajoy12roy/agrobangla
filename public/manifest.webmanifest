@@ -1,0 +1,14 @@
+{
+  "name": "AgroBangla",
+  "short_name": "AgroBangla",
+  "description": "Crop recommendation, weather, market prices and farmer marketplace for Bangladesh.",
+  "lang": "bn",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fdfaf2",
+  "theme_color": "#1d7a3a",
+  "icons": [
+    { "src": "images/hero-seedlings.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
+  ]
+}

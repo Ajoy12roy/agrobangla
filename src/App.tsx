@@ -7,10 +7,14 @@ import { DISTRICTS, DIVISIONS, ML_PROFILES } from './data';
 import ResearchSection from './Research';
 import HowItWorks from './HowItWorks';
 import TrainingPage from './TrainingPage';
+import ProfilePage from './ProfilePage';
+import Phase2 from './Phase2';
+import { MarketplaceSection, FarmerTools } from './Phase34';
+import { pushRow } from './lib/supabase';
 import { speakText } from './voice';
 
 type Lang = 'bn' | 'en';
-type Page = 'home' | 'ml' | 'training' | 'planner' | 'market' | 'more';
+type Page = 'home' | 'ml' | 'training' | 'planner' | 'market' | 'more' | 'profile';
 type SeasonCode = 'rabi' | 'kharif1' | 'kharif2';
 
 const T = {
@@ -608,7 +612,7 @@ export default function App() {
   useEffect(() => {
     if (autoTried.current || homeManual) return; autoTried.current = true; useMyLocation();
   }, []);
-  const navItems: [Page, string][] = [['home', t.home], ['ml', t.ml], ['training', t.training], ['planner', t.planner], ['market', t.market], ['more', t.more]];
+  const navItems: [Page, string][] = [['home', t.home], ['ml', t.ml], ['training', t.training], ['planner', t.planner], ['market', t.market], ['more', t.more], ['profile', lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile']];
   const slides = HERO_SLIDES;
   const seasonCrops = GUIDE.filter((g) => g.seasons.includes(seasonCode()));
   const dName = lang === 'bn' ? DISTRICTS[homeDistrict].bn : DISTRICTS[homeDistrict].en;
@@ -701,11 +705,13 @@ export default function App() {
             </div>
           </section>
           <ReminderSection lang={lang} />
+          <FarmerTools lang={lang} districtIndex={homeDistrict} />
         </>)}
         {page === 'ml' && <MlPage lang={lang} lowData={lowData} district={homeDistrict} preset={mlPreset} />}
         {page === 'training' && <TrainingPage lang={lang} lowData={lowData} heading={<PageHeading text={t.trainingTitle} lang={lang} lowData={lowData} />} />}
         {page === 'planner' && <PlannerPage lang={lang} lowData={lowData} sel={selectedCrop} setSel={setSelectedCrop} />}
-        {page === 'market' && <MarketPage lang={lang} lowData={lowData} />}
+        {page === 'market' && (<><MarketPage lang={lang} lowData={lowData} /><section className="section"><MarketplaceSection lang={lang} /></section></>)}
+        {page === 'profile' && <ProfilePage lang={lang} />}
         {page === 'more' && <MorePage lang={lang} district={district} setDistrict={setDistrict} lowData={lowData} go={go} favDistricts={favDistricts} toggleFavDistrict={toggleFavDistrict} goPlannerCrop={goPlannerCrop} goMlWithWeather={goMlWithWeather} />}
       </main>
       <footer className="site-footer">
@@ -1057,6 +1063,7 @@ function MlPage({ lang, lowData, district, preset }: { lang: Lang; lowData: bool
     setResult(top3);
     const entry: MlHistoryEntry = { id: Date.now(), date: new Date().toISOString().slice(0, 10), values: [...values], top: top3 };
     setHistory((h) => { const next = [entry, ...h.filter((e) => JSON.stringify(e.values) !== JSON.stringify(values))].slice(0, 20); saveJSON('ab-ml-history', next); return next; });
+    pushRow('predictions', { inputs: values, top_crop: top3[0]?.crop || '', confidence: top3[0]?.probability || 0 });
   };
   const cropName = (crop: string) => { const n = CROP_NAMES[crop]; return n ? (lang === 'bn' ? n.bn : n.en) : crop; };
   const resultText = () => result ? [
@@ -1801,7 +1808,7 @@ function MorePage({ lang, district, setDistrict, lowData, go, favDistricts, togg
           <button className="ghost dark small-btn" onClick={() => speakText(toolsText(), lang)}>🔊 {t.voiceTools}</button>
           <button className="ghost dark small-btn" onClick={() => { setFertLand(33); setRates([0.9, 0.45, 0.4]); setIrrLand(33); setDepth(50); }}>{t.reset}</button>
         </div></div>
-      <div id="more-disease"><DiseasePanel lang={lang} /></div></section>
+      <div id="more-disease"><DiseasePanel lang={lang} /><Phase2 lang={lang} /></div></section>
   );
 }
 
