@@ -105,6 +105,7 @@ export default function ProfilePage({ lang, onOpenLogin }: { lang: Lang; onOpenL
           <p>{t.farmer}{profile.district ? ` · ${profile.district}` : ''}</p>
         </div>
         <button className="primary pv2-edit-btn" onClick={openEdit} aria-haspopup="dialog">✏️ {t.edit}</button>
+        {user && <button className="ghost dark pv2-edit-btn profile-logout" onClick={async () => { if (!confirm(lang === 'bn' ? 'লগআউট করবেন?' : 'Log out?')) return; await signOut(); setUser(null); dispatchEvent(new Event('ab-auth-updated')); }}>🚪 {t.logout}</button>}
       </div>
 
       {!user && (

@@ -10,7 +10,8 @@ import TrainingPage from './TrainingPage';
 import ProfilePage from './ProfilePage';
 import Phase2 from './Phase2';
 import { MarketplaceSection, FarmerTools } from './Phase34';
-import { pushRow, currentUserEmail, supabase } from './lib/supabase';
+import { pushRow, currentUserEmail, supabase, signOut } from './lib/supabase';
+import { IntlSettings, MlTrustPanel, OfflineBanner } from './V17';
 import AuthModal from './AuthModal';
 import { TrustSection, AdminPage, BusinessPage, ToastHost } from './Pro';
 import { track } from './lib/pro';
@@ -541,7 +542,7 @@ export default function App() {
   const [favDistricts, setFavDistricts] = useState<string[]>(() => loadJSON('ab-fav-districts', []));
   const [refreshTick, setRefreshTick] = useState(0); const [slidePaused, setSlidePaused] = useState(false);
   const [selectedCrop, setSelectedCrop] = useState(0); const [mlPreset, setMlPreset] = useState<MlPreset | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false); const [avatarOpen, setAvatarOpen] = useState(false);
   const [authEmail, setAuthEmail] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [showTop, setShowTop] = useState(false);
@@ -591,7 +592,7 @@ export default function App() {
     const onHash = () => setPage(pageFromHash());
     addEventListener('hashchange', onHash); return () => removeEventListener('hashchange', onHash);
   }, []);
-  const go = (p: Page) => { location.hash = `/${p}`; setPage(p); setSettingsOpen(false); scrollTo({ top: 0 }); track(`page:${p}`); pushRecent(p, p); };
+  const go = (p: Page) => { location.hash = `/${p}`; setPage(p); setSettingsOpen(false); setAvatarOpen(false); scrollTo({ top: 0 }); track(`page:${p}`); pushRecent(p, p); };
   useEffect(() => { flushQueue().catch(() => {}); const on = () => flushQueue().catch(() => {}); addEventListener('online', on); return () => removeEventListener('online', on); }, []);
   useEffect(() => { const names: Record<string, string> = { home: t.home, ml: t.ml, training: t.training, planner: t.planner, market: t.market, more: t.more, profile: lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile', business: lang === 'bn' ? 'ব্যবসার জন্য' : 'For business', community: lang === 'bn' ? 'কৃষক সমাজ' : 'Farmer community', tools: lang === 'bn' ? 'স্মার্ট চাষের সরঞ্জাম' : 'Smart farming tools', admin: 'Admin', notfound: '404' }; document.title = page === 'home' ? 'AgroBangla — ' + t.tagline : `${names[page] || ''} · AgroBangla`; }, [page, lang]);
   const goPlannerCrop = (i: number) => { setSelectedCrop(i); go('planner'); };
@@ -661,7 +662,12 @@ export default function App() {
           <GlobalSearch lang={lang} go={(p) => go(p as Page)} crops={[...GUIDE.map((g, i) => ({ ...g, page: 'planner', cropIndex: i })), ...Object.values(CROP_NAMES).filter((c) => !GUIDE.some((g) => g.en === c.en)).map((c) => ({ ...c, page: 'ml' }))]} openCrop={goPlannerCrop} />
           <NotificationBell lang={lang} go={(p) => go(p as Page)} weatherWarn={weather && (weather.days.some((d) => d.rain >= 20) || weather.days.some((d) => d.max >= 38)) ? (lang === 'bn' ? 'আবহাওয়া সতর্কতা: আগামী দিনে ভারী বৃষ্টি বা তীব্র গরম হতে পারে।' : 'Weather warning: heavy rain or extreme heat possible in coming days.') : null} />
           {authEmail
-            ? <button className={`nav-avatar${page === 'profile' ? ' active' : ''}`} onClick={() => go('profile')} aria-label={lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile'} title={authEmail}>{navProfile.photo ? <img loading="lazy" decoding="async" src={navProfile.photo} alt="" /> : <span>{initialsOf(navProfile.name || authEmail, lang)}</span>}</button>
+            ? <span className="avatar-wrap"><button className={`nav-avatar${page === 'profile' ? ' active' : ''}`} onClick={() => setAvatarOpen(!avatarOpen)} aria-haspopup="menu" aria-expanded={avatarOpen} aria-label={lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile'} title={authEmail}>{navProfile.photo ? <img loading="lazy" decoding="async" src={navProfile.photo} alt="" /> : <span>{initialsOf(navProfile.name || authEmail, lang)}</span>}</button>
+              {avatarOpen && <span className="avatar-menu" role="menu"><p>{authEmail}</p>
+                <button role="menuitem" onClick={() => go('profile')}>👤 {lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile'}</button>
+                <button role="menuitem" onClick={() => { setAvatarOpen(false); setSettingsOpen(true); }}>⚙️ {t.settings}</button>
+                <button role="menuitem" className="logout-item" onClick={async () => { if (!confirm(lang === 'bn' ? 'লগআউট করবেন?' : 'Log out?')) return; await signOut(); setAuthEmail(null); setAvatarOpen(false); go('home'); }}>🚪 {lang === 'bn' ? 'লগআউট' : 'Logout'}</button>
+              </span>}</span>
             : <button className="nav-login-btn" onClick={() => setLoginOpen(true)} aria-haspopup="dialog">🔐 {lang === 'bn' ? 'লগইন' : 'Login'}</button>}
           <button className="settings-btn gear-only" onClick={() => setSettingsOpen(!settingsOpen)} aria-expanded={settingsOpen} aria-haspopup="true" aria-label={t.settings} title={t.settings}>⚙</button>
           {settingsOpen && (
@@ -674,12 +680,12 @@ export default function App() {
                 <button className={!light ? 'on' : ''} aria-pressed={!light} onClick={() => setLight(false)}>🌙 {t.darkMode}</button></span></label>
               <label className="check"><input type="checkbox" checked={large} onChange={(e) => setLarge(e.target.checked)} /> {t.large}</label>
               <label className="check"><input type="checkbox" checked={lowData} onChange={(e) => setLowData(e.target.checked)} /> {t.lowData}</label>
-              <SettingsExtras lang={lang} /><small className="settings-note">{t.settingsSaved}</small>
+              <SettingsExtras lang={lang} /><IntlSettings lang={lang} /><small className="settings-note">{t.settingsSaved}</small>
               <button className="ghost dark small-btn" onClick={() => { setLang('bn'); setLight(true); setLarge(false); setLowData(false); }}>{t.resetSettings}</button>
             </div>)}
         </div>
       </header>
-      <main id="main-content" tabIndex={-1} key={page} className="page-enter">
+      <OfflineBanner lang={lang} /><main id="main-content" tabIndex={-1} key={page} className="page-enter">
         {page !== 'home' && page !== 'notfound' && (
           <nav className="breadcrumb" aria-label="breadcrumb">
             <button onClick={() => go('home')}>{t.home}</button><span aria-hidden="true">›</span>
@@ -751,7 +757,7 @@ export default function App() {
           <FarmerTools lang={lang} districtIndex={homeDistrict} />
           <TrustSection lang={lang} go={(p) => go(p as Page)} />
         </>)}
-        {page === 'ml' && <><MlPage lang={lang} lowData={lowData} district={homeDistrict} preset={mlPreset} /><MlActionPlan lang={lang} /><ScenarioCompare lang={lang} /></>}
+        {page === 'ml' && <><MlPage lang={lang} lowData={lowData} district={homeDistrict} preset={mlPreset} /><MlActionPlan lang={lang} /><ScenarioCompare lang={lang} /><MlTrustPanel lang={lang} /></>}
         {page === 'training' && <TrainingPage lang={lang} lowData={lowData} heading={<PageHeading text={t.trainingTitle} lang={lang} lowData={lowData} />} />}
         {page === 'planner' && <PlannerPage lang={lang} lowData={lowData} sel={selectedCrop} setSel={setSelectedCrop} />}
         {page === 'market' && (<><MarketPage lang={lang} lowData={lowData} /><PriceTrendCard lang={lang} /><section className="section"><MarketplaceSection lang={lang} /></section></>)}

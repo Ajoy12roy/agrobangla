@@ -47,6 +47,12 @@ export async function signIn(email: string, password: string) {
   return { error: error?.message || null, session: Boolean(data.session) };
 }
 
+export async function signInWithGoogle() {
+  if (!supabase) return { error: 'local-demo' };
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+  return { error: error?.message || null };
+}
+
 export async function resetPassword(email: string) {
   if (!supabase) return { error: 'local-demo' };
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
